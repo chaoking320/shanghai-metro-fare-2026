@@ -11,6 +11,8 @@
 依据《沪交财〔2026〕477号》及申通地铁 2026 年 12 月 1 日调价公告构建的通勤省钱计算器。帮你一键算出：**到底买 35/45/60/90 次计次票，还是直接刷码享“满 90 元打 9 折”更划算**。
 
 A free commute cost optimizer for the **Shanghai Metro December 1, 2026 fare adjustment**. Automatically compares multi-ride passes (35/45/60/90 rides) against the monthly ¥90-spend 10% discount rule, factoring in Chinese public holidays and custom work schedules.
+<img width="2366" height="1460" alt="image" src="https://github.com/user-attachments/assets/360458af-731c-45a5-85c4-a3d3d9bbe9e2" />
+
 
 ---
 
@@ -39,5 +41,7 @@ A free commute cost optimizer for the **Shanghai Metro December 1, 2026 fare adj
 ## 反馈与纠错 / Feedback
 
 本仓库仅用于项目介绍与票价规则反馈（主站源码私有）。如发现某两站票价或换乘规则有误，欢迎直接提 [Issue](../../issues) 或在网站右上角点击「反馈/纠错」。
+<img width="2366" height="1460" alt="image" src="https://github.com/user-attachments/assets/69b2e126-6fe9-4614-b7bf-e7b8161b7e52" />
+
 
 🔗 **立即测算**：https://metro.shanyiai.site/
