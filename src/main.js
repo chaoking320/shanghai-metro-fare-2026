@@ -1597,6 +1597,10 @@ async function bootstrap() {
   }
   suppressUrlSync = false;
 
+  document.getElementById('btn-github-star-top')?.addEventListener('click', () => {
+    trackEvent('metro_github_star', 'topbar');
+  });
+
   // 初始化 CMS 访问统计探针 + 异步拉取后台运行时配置（每日通勤签 / 公告 / 热更新）
   const defaultSiteId = window.location.hostname.endsWith('shanyiai.site') ? '2116467669538320386' : '1002';
   fetchRuntimeConfig('metro').then((runtime) => {
