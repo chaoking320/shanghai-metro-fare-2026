@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>上三角票价矩阵下标公式 — 交互式拆解器 · 善意 ShanYi</title>
+<style>
+  :root {
+    --bg-void: #060708;
+    --bg-shell: #0b0c0e;
+    --bg-canvas: #101114;
+    --bg-card: #141519;
+    --bg-elevated: #181a20;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f4f1ec;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+
+    /* shanyiai.site 主站丹砂印红（朱砂风）语义色 */
+    --cinnabar: #c84b31;
+    --cinnabar-bright: #e05d42;
+    --cinnabar-bg: rgba(200, 75, 49, 0.16);
+    --cinnabar-bd: rgba(200, 75, 49, 0.58);
+
+    --jade: #38bdf8;
+    --jade-bg: rgba(56, 189, 248, 0.12);
+    --jade-bd: rgba(56, 189, 248, 0.42);
+
+    --gold: #d4a359;
+    --gold-bg: rgba(212, 163, 89, 0.14);
+    --gold-bd: rgba(212, 163, 89, 0.45);
+
+    --chop: #fb7185;
+    --chop-bg: rgba(251, 113, 133, 0.12);
+    --chop-bd: rgba(251, 113, 133, 0.42);
+
+    --emerald: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 16px 40px;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cinnabar) 0%, var(--gold) 55%, var(--jade) 100%);
+    opacity: 0.9;
+  }
+  h1 {
+    font-size: 19px;
+    margin: 0 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    background: linear-gradient(145deg, #d1492f 0%, #9b2c18 100%);
+    color: #fff8f5;
+    letter-spacing: 0.06em;
+  }
+  .sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; }
+  .sub code {
+    color: var(--gold);
+    background: rgba(212, 163, 89, 0.12);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip:hover { border-color: var(--cinnabar-bd); color: var(--text-primary); }
+  .chip.active {
+    border-color: var(--cinnabar);
+    background: var(--cinnabar-bg);
+    color: #ffd8cf;
+    font-weight: 600;
+  }
+  .mode-toggle {
+    margin-left: auto;
+    display: inline-flex;
+    background: var(--bg-shell);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all .15s;
+  }
+  .mode-btn.active {
+    background: linear-gradient(145deg, #d1492f 0%, #9b2c18 100%);
+    color: #fff8f5;
+    font-weight: 600;
+  }
+
+  .grid-area {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .grid-area { grid-template-columns: 1fr; } }
+
+  table.mat { border-collapse: separate; border-spacing: 5px; }
+  table.mat th { font-size: 12px; font-weight: 500; color: var(--text-muted); padding: 2px 4px; }
+  table.mat th.row-hdr { text-align: right; padding-right: 8px; white-space: nowrap; }
+  table.mat th.hl { color: var(--cinnabar-bright); font-weight: 700; }
+  .cell {
+    width: 52px; height: 48px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg-canvas);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .12s, background .15s, border-color .15s;
+    user-select: none;
+  }
+  .cell:hover:not(.diag) { transform: translateY(-2px); border-color: var(--line-strong); }
+  .cell.diag { background: rgba(255,255,255,.02); color: rgba(255,255,255,.16); cursor: default; font-weight: 400; }
+  .cell.chopped { background: var(--chop-bg); border-color: var(--chop-bd); color: var(--chop); }
+  .cell.kept-prev { background: var(--jade-bg); border-color: var(--jade-bd); color: var(--jade); }
+  .cell.row-before { background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold); }
+  .cell.target {
+    background: var(--cinnabar-bg);
+    border: 1.5px solid var(--cinnabar-bright);
+    color: #fff3ef;
+    box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.22);
+  }
+  .cell.dim { background: rgba(255,255,255,.018); border-color: rgba(255,255,255,.05); color: rgba(255,255,255,.22); }
+  .cell .sub-id { display: block; font-size: 10px; font-weight: 400; opacity: .72; }
+
+  .steps-box {
+    background: var(--bg-shell);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px 17px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .steps-box b { color: var(--text-primary); }
+  .steps-box .step-line { margin: 8px 0; }
+  .steps-box code {
+    color: var(--gold);
+    background: rgba(212, 163, 89, 0.12);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .b-jade { background: var(--jade-bg); color: var(--jade); border: 1px solid var(--jade-bd); }
+  .b-chop { background: var(--chop-bg); color: var(--chop); border: 1px solid var(--chop-bd); }
+  .b-gold { background: var(--gold-bg); color: var(--gold); border: 1px solid var(--gold-bd); }
+  .b-cin  { background: var(--cinnabar-bg); color: #ffb9a9; border: 1px solid var(--cinnabar-bd); }
+
+  .swap-note {
+    margin-bottom: 12px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-bd);
+    color: #f3d299;
+    font-size: 12.5px;
+    display: none;
+  }
+
+  .strip-wrap { margin-top: 18px; overflow-x: auto; padding-bottom: 6px; }
+  .strip { display: flex; gap: 6px; min-width: max-content; }
+  .slot {
+    width: 68px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    padding: 8px 4px;
+    text-align: center;
+    background: var(--bg-canvas);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .slot .s-idx { font-size: 10px; opacity: .8; font-family: ui-monospace, monospace; }
+  .slot .s-val { font-size: 15px; font-weight: 700; margin: 2px 0; }
+  .slot .s-pair { font-size: 10px; white-space: nowrap; }
+  .slot.kept-prev { background: var(--jade-bg); border-color: var(--jade-bd); color: var(--jade); }
+  .slot.row-before { background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold); }
+  .slot.target {
+    background: var(--cinnabar-bg);
+    border: 1.5px solid var(--cinnabar-bright);
+    color: #fff3ef;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(200, 75, 49, 0.25);
+  }
+
+  .formula-bar {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: var(--bg-shell);
+    border: 1px solid var(--cinnabar-bd);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #f4d8d1;
+    line-height: 1.7;
+  }
+  .formula-bar b { color: #ff8f75; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-top: 12px; font-size: 12px; color: var(--text-muted);
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+  @media (max-width: 600px) { .sim-grid { grid-template-columns: 1fr; } }
+  .sim-box label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 600; color: var(--text-secondary); }
+  .sim-box label span:last-child { color: var(--gold); font-family: ui-monospace, monospace; }
+  .sim-box input[type=range] { width: 100%; accent-color: var(--cinnabar); }
+  .prog-track { height: 12px; background: var(--bg-shell); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--cinnabar) 0%, var(--gold) 65%, var(--jade) 100%); transition: width .12s; }
+  .prog-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1><span class="seal">丹砂 · 交互</span>上三角票价矩阵下标公式拆解器</h1>
+    <p class="sub">
+      示例采用真实核准/实轨测算票价（人广→陆嘴 ¥3、人广→世纪 ¥4、人广→张江 ¥6）。点击下方任意格子或按钮，亲自验证公式怎么定位对应字节。
+    </p>
+
+    <div class="controls" id="presets">
+      <button class="chip" data-i="0" data-j="3">人广 #0 → 世纪 #3</button>
+      <button class="chip" data-i="1" data-j="4">南东 #1 → 张江 #4</button>
+      <button class="chip active" data-i="2" data-j="4">陆嘴 #2 → 张江 #4</button>
+      <button class="chip" data-i="3" data-j="4">世纪 #3 → 张江 #4</button>
+      <button class="chip" data-i="4" data-j="0">反向：张江 #4 → 人广 #0</button>
+      <div class="mode-toggle">
+        <button class="mode-btn active" data-mode="deduct">公式扣减模型</button>
+        <button class="mode-btn" data-mode="count">数格子视角</button>
+      </div>
+    </div>
+
+    <div class="swap-note" id="swap-note"></div>
+
+    <div class="grid-area">
+      <div><table class="mat" id="matrix-table"></table></div>
+      <div class="steps-box" id="steps-box"></div>
+    </div>
+
+    <div class="strip-wrap"><div class="strip" id="array-strip"></div></div>
+    <div class="formula-bar" id="formula-bar"></div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:var(--chop-bg);border:1px solid var(--chop-bd)"></i>绯 × = 被砍掉、假装满行时多算要减掉的格子</span>
+      <span><i class="dot" style="background:var(--jade-bg);border:1px solid var(--jade-bd)"></i>霁蓝 = 前面几行保留下来的格子</span>
+      <span><i class="dot" style="background:var(--gold-bg);border:1px solid var(--gold-bd)"></i>缃金 = 本行排在目标前面的格子</span>
+      <span><i class="dot" style="background:var(--cinnabar-bg);border:1px solid var(--cinnabar-bright)"></i>丹砂 = 当前目标格子</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h1><span class="seal">全网模拟</span>N = 418 座车站 → 87,153 字节</h1>
+    <p class="sub">行和列各是 <code>418</code> 座站（不是 87,153）。划掉对角线和左下角重复一半后，上三角总格数是 <code>418 × 417 ÷ 2 = 87,153</code>。拖动滑块感受真实偏移：</p>
+    <div class="sim-grid">
+      <div class="sim-box">
+        <label><span>起点站编号 A</span><span id="sim-a-val">#0</span></label>
+        <input type="range" id="sim-a" min="0" max="417" value="0" />
+      </div>
+      <div class="sim-box">
+        <label><span>终点站编号 B</span><span id="sim-b-val">#120</span></label>
+        <input type="range" id="sim-b" min="0" max="417" value="120" />
+      </div>
+    </div>
+    <div class="formula-bar" id="sim-formula"></div>
+    <div class="prog-track"><div class="prog-fill" id="sim-prog"></div></div>
+    <div class="prog-meta">
+      <span>字节偏移 0</span>
+      <span id="sim-pct">位置：0.14%</span>
+      <span>字节偏移 87,152</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATIONS = [
+  { name: '人民广场', short: '人广' },
+  { name: '南京东路', short: '南东' },
+  { name: '陆家嘴',   short: '陆嘴' },
+  { name: '世纪大道', short: '世纪' },
+  { name: '张江高科', short: '张江' },
+];
+const N = 5;
+const FARES = [
+  [0, 3, 3, 4, 6],
+  [3, 0, 3, 4, 5],
+  [3, 3, 0, 3, 5],
+  [4, 4, 3, 0, 4],
+  [6, 5, 5, 4, 0],
+];
+
+let rawI = 2, rawJ = 4;
+let mode = 'deduct';
+
+const flatPairs = [];
+for (let r = 0; r < N; r++) {
+  for (let c = r + 1; c < N; c++) {
+    flatPairs.push({ r, c, fare: FARES[r][c], idx: flatPairs.length });
+  }
+}
+
+function render() {
+  const swapped = rawI > rawJ;
+  const ti = swapped ? rawJ : rawI;
+  const tj = swapped ? rawI : rawJ;
+
+  const swapNote = document.getElementById('swap-note');
+  if (swapped) {
+    swapNote.style.display = 'block';
+    swapNote.textContent = `触发反向查表自动交换：你选了 ${STATIONS[rawI].name}(#${rawI}) → ${STATIONS[rawJ].name}(#${rawJ})，因为 #${rawI} > #${rawJ}，代码先交换成 i = #${ti}，j = #${tj}，保证永远查上三角。`;
+  } else {
+    swapNote.style.display = 'none';
+  }
+
+  document.querySelectorAll('#presets .chip').forEach(btn => {
+    btn.classList.toggle('active', +btn.dataset.i === rawI && +btn.dataset.j === rawJ);
+  });
+
+  const tbl = document.getElementById('matrix-table');
+  let html = '<thead><tr><th></th>';
+  for (let c = 0; c < N; c++) {
+    html += `<th class="${c === tj ? 'hl' : ''}">${STATIONS[c].short}<br>#${c}</th>`;
+  }
+  html += '</tr></thead><tbody>';
+  for (let r = 0; r < N; r++) {
+    html += `<tr><th class="row-hdr ${r === ti ? 'hl' : ''}">${STATIONS[r].name} #${r}</th>`;
+    for (let c = 0; c < N; c++) {
+      if (r === c) {
+        html += `<td class="cell diag">—</td>`;
+      } else if (r > c) {
+        const isChop = mode === 'deduct' && r < ti;
+        html += `<td class="cell ${isChop ? 'chopped' : 'dim'}" data-r="${r}" data-c="${c}" title="点击演示反向查表">${isChop ? '×' : '·'}<span class="sub-id">${r},${c}</span></td>`;
+      } else {
+        let cls = 'dim';
+        if (r === ti && c === tj) cls = 'target';
+        else if (r < ti) cls = 'kept-prev';
+        else if (r === ti && c < tj) cls = 'row-before';
+        html += `<td class="cell ${cls}" data-r="${r}" data-c="${c}">¥${FARES[r][c]}<span class="sub-id">${r}→${c}</span></td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  tbl.querySelectorAll('.cell[data-r]').forEach(td => {
+    td.addEventListener('click', () => { rawI = +td.dataset.r; rawJ = +td.dataset.c; render(); });
+  });
+
+  const full = ti * N;
+  const chopped = (ti * (ti + 1)) / 2;
+  const rowStart = full - chopped;
+  const colOff = tj - ti - 1;
+  const idx = rowStart + colOff;
+  const choppedList = ti === 0 ? '0' : Array.from({ length: ti }, (_, k) => k + 1).join(' + ') + ` = ${chopped}`;
+
+  document.getElementById('steps-box').innerHTML = `
+    <div style="font-weight:700;color:var(--text-primary);margin-bottom:8px;">当前查询：${STATIONS[ti].name}(#${ti}) → ${STATIONS[tj].name}(#${tj}) = <span style="color:var(--cinnabar-bright)">¥${FARES[ti][tj]}</span></div>
+    <div class="step-line"><span class="badge b-jade">① 假装满行</span> 前面 ${ti} 行如果每行都是 ${N} 格：<b>${ti} × ${N} = ${full}</b></div>
+    <div class="step-line"><span class="badge b-chop">② 减掉绯×</span> 前面 ${ti} 行左下角砍掉的格子：<b>${choppedList}</b></div>
+    <div class="step-line"><span class="badge b-jade">行首下标</span> 前面实际保留的霁蓝格子：<b>${full} - ${chopped} = ${rowStart}</b> 格</div>
+    <div class="step-line"><span class="badge b-gold">③ 本行偏移</span> 本行从 j = ${ti + 1} 起存，排在前面的缃金格：<b>${tj} - ${ti} - 1 = ${colOff}</b></div>
+    <div class="step-line"><span class="badge b-cin">④ 最终结果</span> idx = <b>${rowStart} + ${colOff} = ${idx}</b> → 读 <code>fareMatrix[${idx}]</code> = <b style="color:var(--cinnabar-bright)">¥${FARES[ti][tj]}</b></div>
+  `;
+
+  const strip = document.getElementById('array-strip');
+  strip.innerHTML = flatPairs.map(p => {
+    let cls = '';
+    if (p.r === ti && p.c === tj) cls = 'target';
+    else if (p.r < ti) cls = 'kept-prev';
+    else if (p.r === ti && p.c < tj) cls = 'row-before';
+    return `<div class="slot ${cls}" data-r="${p.r}" data-c="${p.c}">
+      <div class="s-idx">[${p.idx}]</div>
+      <div class="s-val">¥${p.fare}</div>
+      <div class="s-pair">${STATIONS[p.r].short}→${STATIONS[p.c].short}</div>
+    </div>`;
+  }).join('');
+
+  strip.querySelectorAll('.slot').forEach(el => {
+    el.addEventListener('click', () => { rawI = +el.dataset.r; rawJ = +el.dataset.c; render(); });
+  });
+
+  document.getElementById('formula-bar').innerHTML =
+    `idx = i*n - i*(i+1)/2 + (j - i - 1)<br>` +
+    `&nbsp;&nbsp;&nbsp;&nbsp;= ${ti}*${N} - ${ti}*${ti + 1}/2 + (${tj} - ${ti} - 1) = (${full} - ${chopped}) + ${colOff} = <b>${idx}</b>  →  ¥${FARES[ti][tj]}`;
+}
+
+function renderSim() {
+  const a = +document.getElementById('sim-a').value;
+  const b = +document.getElementById('sim-b').value;
+  document.getElementById('sim-a-val').textContent = `#${a}`;
+  document.getElementById('sim-b-val').textContent = `#${b}`;
+  const out = document.getElementById('sim-formula');
+  if (a === b) {
+    out.textContent = '起点与终点相同，不用查矩阵，直接返回 0。';
+    document.getElementById('sim-prog').style.width = '0%';
+    document.getElementById('sim-pct').textContent = '同一站';
+    return;
+  }
+  const i = Math.min(a, b), j = Math.max(a, b);
+  const swapTxt = a > b ? `（自动交换 ${a} ↔ ${b}）` : '';
+  const n = 418;
+  const full = i * n;
+  const chop = (i * (i + 1)) / 2;
+  const off = j - i - 1;
+  const idx = full - chop + off;
+  const pct = (idx / 87152) * 100;
+  out.innerHTML =
+    `i = ${i}, j = ${j} ${swapTxt}<br>` +
+    `idx = ${i}×418 - ${i}×${i + 1}/2 + (${j}-${i}-1) = ${full.toLocaleString()} - ${chop.toLocaleString()} + ${off} = <b>${idx.toLocaleString()}</b> / 87,152`;
+  document.getElementById('sim-prog').style.width = `${Math.max(0.5, pct)}%`;
+  document.getElementById('sim-pct').textContent = `位于二进制文件的 ${pct.toFixed(2)}% 处`;
+}
+
+document.querySelectorAll('#presets .chip').forEach(btn => {
+  btn.addEventListener('click', () => { rawI = +btn.dataset.i; rawJ = +btn.dataset.j; render(); });
+});
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    render();
+  });
+});
+document.getElementById('sim-a').addEventListener('input', renderSim);
+document.getElementById('sim-b').addEventListener('input', renderSim);
+
+render();
+renderSim();
+</script>
+</body>
+</html>

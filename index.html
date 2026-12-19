@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <title>2026上海地铁票价查询·计次票vs满90打折计算器</title>
+  <meta name="description" content="2026年12月1日起上海地铁新票价查询与通勤省钱计算器。收录全网418站与2027法定节假日/调休日历，自动对比35/45/60/90次计次票与满90元打9折跨月清零最优解，附全网涨跌热力雷达、提前1站省钱检测与5大虚拟换乘红利。" />
+  <meta name="keywords" content="上海地铁2026新票价,上海地铁调价查询,上海地铁计次票划算吗,满90打9折,45次计次票,35次计次票,上海地铁票价计算器,沪交财2026 477号,虚拟换乘" />
+  <meta name="author" content="善意爱 (ShanYi·AI)" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <link rel="canonical" href="https://metro.shanyiai.site/" />
+  <meta name="dateUpdate" content="2026-12-09" />
+
+  <!-- 搜索引擎站点所有权验证 -->
+  <meta name="baidu-site-verification" content="codeva-KO8xrMuY9P" />
+  <meta name="google-site-verification" content="a61rRBie69z-sFB0X9RF6KzHjKNB9FZLdE5RQEFJX54" />
+
+  <!-- Open Graph / 社交分享卡片 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="上海地铁 2026 新票价 · 周期购票助手" />
+  <meta property="og:title" content="2026上海地铁新票价查询 · 计次票 vs 满90打9折哪个划算" />
+  <meta property="og:description" content="内置2027节假日调休与跨自然月清零精算，输入站名或单程价立刻算出下个周期买什么票最省。" />
+  <meta property="og:url" content="https://metro.shanyiai.site/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026上海地铁新票价查询 · 计次票 vs 满90打9折计算器" />
+  <meta name="twitter:description" content="全网418站涨跌热力雷达 + 节假日周期最优购票裁决。" />
+
+  <!-- 结构化数据 1：WebApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "上海地铁 2026 新票价查询与周期购票助手",
+    "url": "https://metro.shanyiai.site/",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "zh-CN",
+    "description": "依据沪交财〔2026〕477号与申通地铁公告构建的2026年12月1日上海地铁新票价查询、全网涨跌热力雷达与节假日周期购票优化工具。",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "善意爱 (ShanYi·AI)",
+      "url": "https://shanyiai.site/"
+    }
+  }
+  </script>
+
+  <!-- 结构化数据 2：FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "计次票 4 档套餐怎么选最划算？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "35次/190元（约5.43元/次）、45次/210元（约4.67元/次）、60次/270元（4.50元/次）、90次/390元（约4.33元/次），激活后不限乘距。单程3–4元建议直接刷码享满90元9折；单程6元以上高频通勤买计次票明显更省；单程5元且双休全勤44次以上通常45次计次票更优。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "计次票在哪买？激活期限和 31 天有效期怎么算？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "车站线下窗口不售卖。电子二维码可在 Metro 大都会 / 上海交通卡 / 随申行 App 购买；实体 62 开头银联卡或手机 Pay 在 Metro 大都会 / 云闪付绑定（Apple Pay 等手机 Pay 仅支持银联信用卡，进站冻结预授权、出站解冻）。购票后须在 7 个自然日内手动激活（逾期自动退款），有效期为「激活当日 + 之后 30 个自然日」运营时段，共覆盖 31 个运营日期，次数用完可立即再买接续。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "计次票买错、临时出差用不完能退吗？怎么扣费？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "可以退票，同一用户每自然年最多退 3 次。未激活 7 天内自动原路退款；已激活未使用有效期内可全额退（10 个自然日内到账）；已使用部分在有效期内可手动退，按已乘车次的标准单程票价扣除后退还差额（若已乘原价总额 ≥ 卡价则可退 ¥0），过有效期不可退。手头已有次卡可用上方「余卡/退卡」一键测算止损。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "满 90 元打 9 折怎么累计？换 App 刷码或跨月会清零吗？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "仅限同一自然月内、使用同一支付渠道累计（如从 Metro 大都会切换随申码或实体交通卡，各自独立累计、不互通）。触发满 90 元门槛的当笔按原价扣款，自下一笔起享 9 折；每月 1 日 0 点清零重算。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "计次票能和「满 90 元打 9 折」或公交换乘优惠叠加吗？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "不能叠加。计次票不计入满 90 元累计，也不享公交换乘立减 ¥1（公交需按原价另付），且仅限本人实名使用。常规刷码/交通卡则可同时享受：120 分钟内公交→地铁先对地铁减 ¥1 再计入满 90 与 9 折（先减后折），地铁→公交地铁正常累计打折、公交立减 ¥1。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "遇春节、五一、国庆长假，开卡日期怎么安排？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "计次票按连续自然日计算有效期，长假会压缩 5–9 天工作日。建议利用上方日历规划器的「避假错峰开卡建议」：节前少量工作日先普通刷码过渡，待节后复工首日再激活计次票。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "坐市域机场线换乘地铁怎么算？计次票能刷市域线吗？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "轨道交通计次票不适用于市域机场线，跨网换乘时地铁段扣 1 次、市域段需另行付费（或另配市域计次票）。但常规刷码时，市域机场线已纳入自然月满 90 元 9 折累计范围（磁浮线、金山铁路不计入）。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "哪些线路不涨价？首批 5 个虚拟换乘站是哪几个？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "常规地铁 1–18 号线与浦江线执行 2026.12.01 新票价（0–4km 3 元，最高 15 元封顶）；磁浮线、金山铁路、市域机场线维持原票价不变。首批 5 个出站 30 分钟内连续计费的虚拟换乘站为：上海火车站、南京西路、虹桥2号航站楼、长清路、曹杨路。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="./logo.svg" class="brand-logo" alt="上海地铁新票价助手 Logo" width="28" height="28" />
+          <h1 class="brand-title">上海地铁 2026 新票价 · 周期购票助手</h1>
+          <span class="brand-badge">2026.12.01 起执行</span>
+        </div>
+        <div class="brand-meta">
+          <span class="hide-mobile">沪交财〔2026〕477 号</span>
+          <span class="sep-dot hide-mobile">·</span>
+          <button type="button" class="topbar-changelog-pill" id="btn-changelog-top" title="查看历史更新与正在优化的功能">📋 v3.0 更新日志</button>
+          <button type="button" class="topbar-group-pill" id="btn-feedback-top">💬 沟通交流</button>
+          <span class="sep-dot hide-mobile">·</span>
+          <a href="https://shanyiai.site/" target="_blank" rel="noopener" class="topbar-link hide-mobile">善意 · ShanYi</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- 顶部双 Tab 切换条 -->
+      <nav class="primary-tabs" id="primary-tabs" role="tablist" aria-label="功能模式切换">
+        <button type="button" class="primary-tab active" data-tab="calc" role="tab" aria-selected="true">
+          🧮 买票最省计算器
+        </button>
+        <button type="button" class="primary-tab" data-tab="map" role="tab" aria-selected="false">
+          🎯 查票价 &amp; 5元通勤圈
+        </button>
+      </nav>
+
+      <!-- 尝鲜版与主站双向互导横幅 (Scheme A) -->
+      <aside class="beta-preview-banner" id="beta-preview-banner" hidden></aside>
+
+      <!-- CMS 后台紧急定时公告挂载区（无公告时高度为 0） -->
+      <div id="runtime-banner-mount" class="runtime-banner-mount"></div>
+
+      <!-- Tab 1：买票最省计算器（默认首屏，PC/H5 双端聚焦） -->
+      <div id="tab-panel-calc" class="tab-panel active">
+        <section id="cycle-mount" class="card-panel"></section>
+        <!-- CMS 每日通勤签下沉挂载于结论区下方，不遮挡首屏 -->
+        <div id="runtime-quote-mount" class="runtime-quote-mount"></div>
+      </div>
+
+      <!-- Tab 2：查票价 & 全网涨跌地图 -->
+      <div id="tab-panel-map" class="tab-panel">
+        <!-- 官方计费核准提示与纠错横幅（醒目偏差警示，归属查站与通勤圈场景） -->
+        <aside class="official-audit-card is-warn" id="official-disclaimer-bar">
+          <div class="oac-top">
+            <div class="oac-badge-group">
+              <span class="oac-badge-pill">⚠️ 路径拓扑估算 · 仅供参考</span>
+              <span class="oac-badge-sub">买票省钱精算完全准确 · 查站票价可能 ±1 元偏差</span>
+            </div>
+            <div class="oac-actions">
+              <a href="https://service.shmetro.com/cphc/index.htm" target="_blank" rel="noopener noreferrer" class="oac-btn-official">
+                官方核准通道 ↗
+              </a>
+              <button type="button" class="oac-btn-feedback" id="btn-banner-feedback">
+                🚇 捉虫 / 进群
+              </button>
+              <a href="/classic/" class="oac-btn-classic" id="btn-switch-classic">经典旧版</a>
+            </div>
+          </div>
+          <p class="oac-content">
+            受地下实际轨线弯折与计费口径影响，部分跨线或里程压线站查询结果可能与实测相差 <b>±1 元</b>。
+            <strong class="oac-warn-highlight">实际票价请务必以 Metro 大都会 / 官方核准为准</strong>，发现偏差欢迎随手捉虫校准～
+          </p>
+        </aside>
+
+        <section id="search-mount" class="search-section"></section>
+
+        <section class="workspace-grid">
+          <div class="map-card">
+            <div class="map-toolbar">
+              <div class="seg-group" id="map-mode-switch" role="tablist" aria-label="地图模式">
+                <button type="button" class="seg-btn active" data-mode="topo">标准拓扑线网图</button>
+                <button type="button" class="seg-btn" data-mode="geo">真实地理地图</button>
+              </div>
+
+              <div class="seg-group" id="radar-mode-switch" role="tablist" aria-label="着色模式">
+                <button type="button" class="seg-btn active" data-radar="circle" title="按地铁计费里程裁剪显示 N 元可达通勤圈">🎯 通勤圈</button>
+                <button type="button" class="seg-btn" data-radar="diff" title="按新旧票价差额着色">涨跌热力</button>
+                <button type="button" class="seg-btn" data-radar="fare" title="按新规单程票价圈层着色">新票价圈</button>
+                <button type="button" class="seg-btn" data-radar="line" title="显示上海地铁官方线路原色">线路原色</button>
+              </div>
+
+              <div class="map-actions">
+                <button type="button" class="icon-btn" id="btn-zoom-in" title="放大">+</button>
+                <button type="button" class="icon-btn" id="btn-zoom-out" title="缩小">−</button>
+                <button type="button" class="icon-btn" id="btn-zoom-reset" title="重置视角">居中</button>
+                <button type="button" class="icon-btn map-fs-btn" id="btn-map-fullscreen" title="全屏看图" aria-label="全屏看图">⛶</button>
+              </div>
+            </div>
+
+            <div id="map-radar-bar" class="map-radar-bar" hidden></div>
+
+            <div class="map-viewport" id="map-viewport">
+              <div id="topo-container" class="map-layer active"></div>
+              <div id="geo-container" class="map-layer"></div>
+              <div id="map-tooltip" class="map-tooltip" hidden></div>
+              <div id="circle-pick-pop" class="circle-pick-pop" hidden></div>
+            </div>
+
+            <div class="map-legend" id="map-legend">
+              <div class="legend-items" id="legend-items"></div>
+              <div class="legend-hint">点击站点设为起点/终点 · 滚轮缩放 · 拖拽平移</div>
+            </div>
+          </div>
+
+          <aside id="result-mount" class="result-col"></aside>
+        </section>
+
+        <section id="ladder-mount" class="card-panel"></section>
+
+        <div id="map-jump-calc-bar" class="cp-mobile-sticky" hidden>
+          <div class="cp-ms-info">
+            <div class="cp-ms-title" id="map-jump-title"></div>
+            <div class="cp-ms-sub">单程票价已同步，一键测算月度最省</div>
+          </div>
+          <button type="button" class="cp-ms-btn" id="map-jump-btn">去算最省 →</button>
+        </div>
+      </div>
+
+      <!-- 公共底部：爬虫友好静态语义速查区 & 常见问题 FAQ -->
+      <section class="card-panel seo-section" aria-label="2026上海地铁新票价速查表与常见问题">
+        <div class="panel-head">
+          <div>
+            <h2>2026 上海地铁新票价速查表 &amp; 常见问题（FAQ）</h2>
+            <p>以下规则依据上海市交通委沪交财〔2026〕477 号批复及上海申通地铁 2026-11-23 运营公告整理。</p>
+          </div>
+        </div>
+
+        <div class="seo-guides-strip" aria-label="省钱专题攻略直达">
+          <div class="seo-guides-strip-head">
+            <span class="seo-guides-strip-title">📚 省钱专题攻略直达</span>
+            <a class="seo-guides-all" href="./guides/">查看全部攻略专题 →</a>
+          </div>
+          <div class="seo-guides-links">
+            <a href="./guides/jicipiao-vs-90.html">计次票 vs 满90打9折盈亏表</a>
+            <a href="./guides/tuika-guize.html">计次票退卡与扣费规则</a>
+            <a href="./guides/xuni-huancheng.html">5大虚拟换乘站省钱红利</a>
+            <a href="./guides/tiqian-yizhan.html">提前1站下车省钱实操</a>
+            <a href="./guides/holiday-2027.html">2027节假日买卡避坑日历</a>
+            <a href="./guides/shiti-ka-pay.html">实体银联卡与手机Pay指南</a>
+          </div>
+        </div>
+
+        <div class="seo-tables-grid">
+          <div class="ledger-table-wrap">
+            <table class="ledger-table seo-mini-table">
+              <thead>
+                <tr><th>乘坐里程</th><th>旧规票价</th><th>2026.12.01 新规</th><th>单程变化</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>0 – 4 公里</td><td>¥3</td><td><b>¥3</b></td><td style="color:#0f8a5f">不变 (+0)</td></tr>
+                <tr><td>4 – 6 公里</td><td>¥3</td><td><b>¥4</b></td><td>+¥1</td></tr>
+                <tr><td>6 – 8 公里</td><td>¥4</td><td><b>¥4</b></td><td style="color:#0f8a5f">不变 (+0)</td></tr>
+                <tr><td>8 – 12 公里</td><td>¥4</td><td><b>¥5</b></td><td>+¥1</td></tr>
+                <tr><td>12 – 16 公里</td><td>¥4</td><td><b>¥6</b></td><td>+¥2</td></tr>
+                <tr><td>16 – 23 公里</td><td>¥5</td><td><b>¥7</b></td><td>+¥2</td></tr>
+                <tr><td>23 – 26 公里</td><td>¥5</td><td><b style="color:#c83e2b">¥8</b></td><td style="color:#c83e2b">+¥3 (涨幅最高)</td></tr>
+                <tr><td>26 – 30 公里</td><td>¥6</td><td><b>¥8</b></td><td>+¥2</td></tr>
+                <tr><td>30 – 40 公里</td><td>¥6–7</td><td><b>¥9</b></td><td>+¥2–3</td></tr>
+                <tr><td>40 – 50 公里</td><td>¥7–8</td><td><b>¥10</b></td><td>+¥2–3</td></tr>
+                <tr><td>50 – 65 公里</td><td>¥8–9</td><td><b>¥11</b></td><td>+¥2–3</td></tr>
+                <tr><td>65 – 80 公里</td><td>¥9–11</td><td><b>¥12</b></td><td>+¥1–3</td></tr>
+                <tr><td>80 – 95 公里</td><td>¥11–12</td><td><b>¥13</b></td><td>+¥1–2</td></tr>
+                <tr><td>95 – 110 公里</td><td>¥12–14</td><td><b>¥14</b></td><td>+¥0–2</td></tr>
+                <tr><td>110 – 125 公里</td><td>¥14–15</td><td><b>¥15</b></td><td style="color:#0f8a5f">目前全网最高 ¥15</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="seo-faq-list">
+            <details open>
+              <summary>计次票 4 档套餐怎么选最划算？</summary>
+              <p><b>35次/190元</b>（约5.43元/次）、<b>45次/210元</b>（约4.67元/次）、<b>60次/270元</b>（4.50元/次）、<b>90次/390元</b>（约4.33元/次），激活后不限乘距。单程 3–4 元建议直接刷码享满 90 元 9 折；单程 6 元以上高频通勤买计次票明显更省；单程 5 元且双休全勤 44 次以上通常 45 次计次票更优。</p>
+            </details>
+            <details>
+              <summary>计次票在哪买？激活期限和 31 天有效期怎么算？</summary>
+              <p>车站线下窗口不售卖。电子二维码可在 <b>Metro 大都会 / 上海交通卡 / 随申行 App</b> 购买；实体 62 开头银联卡或手机 Pay 在 Metro 大都会 / 云闪付绑定（<b>Apple Pay 等手机 Pay 仅支持银联信用卡</b>，进站冻结预授权、出站解冻）。购票后须在 <b>7 个自然日内手动激活</b>（逾期自动退款），有效期为「激活当日 + 之后 30 个自然日」运营时段，共覆盖 <b>31 个运营日期</b>，次数用完可立即再买接续。</p>
+            </details>
+            <details>
+              <summary>计次票买错、临时出差用不完能退吗？怎么扣费？</summary>
+              <p>可以退票，同一用户<b>每自然年最多退 3 次</b>。未激活 7 天内自动原路退款；已激活未使用有效期内可全额退（10 个自然日内到账）；已使用部分在有效期内可手动退，按<b>已乘车次的标准单程票价扣除后退还差额</b>（若已乘原价总额 ≥ 卡价则可退 ¥0），过有效期不可退。手头已有次卡可用上方「🎫 余卡/退卡」一键测算止损。</p>
+            </details>
+            <details>
+              <summary>满 90 元打 9 折怎么累计？换 App 刷码或跨月会清零吗？</summary>
+              <p>仅限<b>同一自然月内、使用同一支付渠道</b>累计（如从 Metro 大都会切换随申码或实体交通卡，各自独立累计、不互通）。触发满 90 元门槛的<b>当笔按原价扣款</b>，自下一笔起享 9 折；每月 1 日 0 点清零重算。</p>
+            </details>
+            <details>
+              <summary>计次票能和「满 90 元打 9 折」或公交换乘优惠叠加吗？</summary>
+              <p><b>不能叠加。</b>计次票不计入满 90 元累计，也不享公交换乘立减 ¥1（公交需按原价另付），且仅限本人实名使用。常规刷码/交通卡则可同时享受：120 分钟内<b>公交→地铁</b>先对地铁减 ¥1 再计入满 90 与 9 折（先减后折），<b>地铁→公交</b>地铁正常累计打折、公交立减 ¥1。</p>
+            </details>
+            <details>
+              <summary>遇春节、五一、国庆长假，开卡日期怎么安排？</summary>
+              <p>计次票按连续自然日计算有效期，长假会压缩 5–9 天工作日。建议利用上方日历规划器的「避假错峰开卡建议」：节前少量工作日先普通刷码过渡，待节后复工首日再激活计次票。</p>
+            </details>
+            <details>
+              <summary>坐市域机场线换乘地铁怎么算？计次票能刷市域线吗？</summary>
+              <p>轨道交通计次票<b>不适用于</b>市域机场线，跨网换乘时地铁段扣 1 次、市域段需另行付费（或另配市域计次票）。但常规刷码时，<b>市域机场线已纳入自然月满 90 元 9 折累计范围</b>（磁浮线、金山铁路不计入）。</p>
+            </details>
+            <details>
+              <summary>哪些线路不涨价？首批 5 个虚拟换乘站是哪几个？</summary>
+              <p>常规地铁 1–18 号线与浦江线执行 2026.12.01 新票价（0–4km 3 元，最高 15 元封顶）；<b>磁浮线、金山铁路、市域机场线</b>维持原票价不变。首批 5 个出站 30 分钟内连续计费的虚拟换乘站为：<b>上海火车站、南京西路、虹桥2号航站楼、长清路、曹杨路</b>。</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <div class="thanks-strip" aria-label="网友共创致谢">
+        <span class="thanks-strip-text">🙏 特别感谢 <b>山水秀才</b>、<b>崔...</b>、<b>六月北极星</b> 等通勤网友的捉虫、校准与共创</span>
+        <button type="button" class="thanks-strip-btn" id="btn-thanks-strip">查看致谢墙 →</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <h4>口径与官方依据</h4>
+          <ul>
+            <li><strong>新基准票价</strong>：沪交财〔2026〕477 号批复（0–4km 3 元，后续 4/4/4/7/7/10/10km +1 元，50km 以上每 15km +1 元，2026-12-01 起执行）。</li>
+            <li><strong>节假日与跨月清零</strong>：内置 2027 年国务院官方放假与调休安排；「满 90 元享 9 折」按自然月累计、跨月 1 日清零重算。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>线网说明与关联站点</h4>
+          <ul>
+            <li>全网 418 座车站及拓扑/经纬度坐标基于公开地铁网络数据清洗校验，包含 2 号线蟠祥路·国家会计学院、17 号线西岑、18 号线二期、浦江线及全部支线。</li>
+            <li>里程基于实际区间轨线弯曲系数校准，出行前请以 Metro 大都会「票价查询」为准。</li>
+            <li>关联主站：<a href="https://shanyiai.site/" target="_blank" rel="noopener">善意 · ShanYi 主站</a> · <a href="https://shanyiai.site/tools" target="_blank" rel="noopener">格物致用小工具</a> · <a href="https://shanyiai.site/blog" target="_blank" rel="noopener">文集随笔</a></li>
+            <li>省钱专题：<a href="./guides/">攻略专题汇总</a> · <a href="./guides/jicipiao-vs-90.html">计次票 vs 满90打9折</a> · <a href="./guides/tuika-guize.html">退卡扣费规则</a> · <a href="./guides/holiday-2027.html">2027买卡日历</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-icp-bar">
+        <span>© 2026 善意 · ShanYi</span>
+        <span class="sep-dot">·</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">沪ICP备2025128609号-3</a>
+        <span class="sep-dot">·</span>
+        <button type="button" class="topbar-link-btn" id="btn-changelog-foot">更新日志 &amp; 优化计划</button>
+        <span class="sep-dot">·</span>
+        <button type="button" class="topbar-link-btn" id="btn-thanks-foot">🙏 网友致谢墙</button>
+        <span class="sep-dot">·</span>
+        <a href="/classic/" class="topbar-link-btn" id="btn-switch-classic-foot">经典旧版</a>
+        <span class="sep-dot">·</span>
+        <button type="button" class="topbar-link-btn" id="btn-feedback-foot">意见反馈 / 票价纠错</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 意见反馈 / 票价纠错 & 进群交流弹窗 -->
+  <div id="feedback-modal" class="modal-backdrop" hidden>
+    <div class="modal-box fb-modal-box">
+      <div class="modal-head">
+        <h3>💬 提建议 · 票价纠错 &amp; 进群交流</h3>
+        <button type="button" class="icon-btn" id="feedback-close">✕</button>
+      </div>
+      <div class="modal-body fb-modal-body">
+        <div class="seg-group fb-tabs" id="fb-modal-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-fb-tab="group">🚇 进群交流</button>
+          <button type="button" class="seg-btn" data-fb-tab="bug">💬 在线留言 / 纠错</button>
+        </div>
+
+        <!-- Tab 1：地铁牛马群 -->
+        <div id="fb-pane-group" class="fb-pane active">
+          <div class="fb-group-card">
+            <span class="fb-group-pill">响应更快 · 通勤人抱团交流</span>
+            <h4 class="fb-group-title">欢迎加入「上海地铁牛马群」</h4>
+            <p class="fb-group-desc">近期咨询票价、提新需求、反馈边界站的朋友较多，特建群方便大家实时对表纠错、吐槽涨价、分享省钱套路～</p>
+
+            <div id="group-qr-slot" class="fb-qr-frame">
+              <img id="group-qr-img" src="./assets/group-qr.png?v=20261207" alt="上海地铁牛马群二维码" class="feedback-qr-img fb-qr-img-group"
+                   onerror="this.style.display='none';document.getElementById('group-qr-fallback').hidden=false;" />
+            </div>
+
+            <div id="group-qr-fallback" class="fb-group-fallback" hidden>
+              <div class="fb-group-fallback-tip">微信加好友备注 <b>「地铁牛马」</b>，拉你进群 👇</div>
+              <div class="fb-actions" style="margin-top:10px">
+                <button type="button" class="quick-pill" id="btn-copy-group-wx">复制微信号：TSuperman</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2：在线留言 / 纠错 -->
+        <div id="fb-pane-bug" class="fb-pane" hidden>
+          <form id="fb-inquiry-form" class="fb-form" novalidate>
+            <div class="fb-form-head">
+              <span class="fb-badge">在线留言板 · 直达站长后台</span>
+              <span class="fb-form-tip">欢迎提需求、吐槽或发送「起终点站名 + 实测票价」捉虫</span>
+            </div>
+            <textarea id="fb-content" class="fb-textarea" rows="3" maxlength="2000" required
+              placeholder="请写下您的建议、需求，或「起终点站名 + Metro大都会实测票价」..."></textarea>
+            <div class="fb-form-row">
+              <input type="text" id="fb-name" class="fb-input" maxlength="50" placeholder="怎么称呼（选填，默认匿名）" />
+              <input type="text" id="fb-contact" class="fb-input" maxlength="50" placeholder="微信 / 手机 / 邮箱（填邮箱可收自动回复）" />
+            </div>
+            <div class="fb-form-row fb-captcha-row">
+              <button type="button" id="fb-captcha-refresh" class="fb-input" style="flex:0 0 auto;width:auto;cursor:pointer;text-align:center;" title="点击刷新验证码">
+                <span id="fb-captcha-question">加载中...</span> ↻
+              </button>
+              <input type="text" id="fb-captcha-answer" class="fb-input" inputmode="numeric" maxlength="6" placeholder="请输入左侧算式结果（防刷验证）" />
+            </div>
+            <div class="fb-form-foot">
+              <span id="fb-submit-status" class="fb-submit-status" hidden></span>
+              <button type="submit" id="fb-submit-btn" class="fb-submit-btn">提交留言</button>
+            </div>
+          </form>
+
+          <div id="feedback-qr-slot" class="fb-qr-wrap"></div>
+          <div id="feedback-qr-fallback" class="feedback-fallback">
+            <div class="fb-badge">公众号留言 · 邮件反馈</div>
+            <div class="fb-title">微信搜索关注公众号「<b>TSuperman</b>」</div>
+            <p class="fb-desc">也可通过公众号或邮件联系，我们会在核对 Metro 大都会实测票价后第一时间热更新。</p>
+            <div class="fb-actions">
+              <button type="button" class="quick-pill" id="btn-copy-wx">复制公众号名：TSuperman</button>
+              <button type="button" class="quick-pill" id="btn-copy-mail">复制邮箱：chaoking320@gmail.com</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:#64748b">纯公益通勤交流与票价校准，无任何付费或广告</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分享账单弹窗 -->
+  <div id="share-modal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📤 分享我的 2026 地铁省钱账单</h3>
+        <button type="button" class="icon-btn" id="share-close">✕</button>
+      </div>
+      <div class="modal-body" style="flex-direction:column;align-items:center;gap:8px">
+        <div class="share-qr-bar">
+          <label class="share-qr-toggle">
+            <input type="checkbox" id="share-qr-include-params" checked />
+            <span>二维码附带我的查询条件（扫码直达同款）</span>
+          </label>
+          <button type="button" class="share-copy-url-btn" id="share-copy-url-btn">🔗 复制对应链接</button>
+        </div>
+        <canvas id="share-canvas" hidden></canvas>
+        <img id="share-preview" class="share-canvas" alt="我的2026上海地铁调价账单" />
+      </div>
+      <div class="modal-foot">
+        <div class="share-wx-tip" id="share-wx-tip" hidden>👆 长按上方图片，直接发微信好友或保存</div>
+        <button type="button" class="btn-primary" id="share-native" hidden>📤 一键分享图片</button>
+        <button type="button" class="btn-secondary" id="share-copy-img" hidden>📋 复制图片（可直接粘贴）</button>
+        <button type="button" class="btn-primary" id="share-download">下载高清图片 (PNG)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手头余卡诊断 & 退卡止损弹窗 -->
+  <div id="pass-advisor-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pa-modal-title" hidden>
+    <div class="modal-box pa-modal-box">
+      <div class="modal-head">
+        <h3 id="pa-modal-title">🎫 手头余卡诊断 &amp; 退卡止损测算</h3>
+        <button type="button" class="icon-btn" id="pass-advisor-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body pa-modal-body" id="pass-advisor-mount"></div>
+    </div>
+  </div>
+
+  <!-- 可拖拽悬浮「怎么用」引导标 -->
+  <button type="button" class="guide-fab" id="guide-fab" title="拖拽可任意移动 · 点击看 5 步使用图解" aria-label="怎么用">
+    <span class="guide-fab-icon">?</span>
+    <span class="guide-fab-text">怎么用</span>
+    <span class="cp-guide-dot" id="guide-fab-dot" hidden></span>
+  </button>
+
+  <!-- 怎么用 · 5 步图解快速上手弹窗 -->
+  <div id="guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" hidden>
+    <div class="modal-box guide-modal-box">
+      <div class="modal-head">
+        <h3 id="guide-modal-title">❓ 使用指南 · 30 秒玩转全部省钱功能</h3>
+        <button type="button" class="icon-btn" id="guide-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body guide-modal-body">
+        <div class="guide-step-card">
+          <div class="guide-visual" aria-hidden="true">
+            <div class="guide-mini-row">
+              <span class="guide-mini-btn">¥5</span>
+              <span class="guide-mini-btn">¥6</span>
+              <span class="guide-mini-btn is-red">¥8</span>
+            </div>
+            <span class="guide-mini-pill">📍 查起止站</span>
+          </div>
+          <div>
+            <div class="guide-step-title">① 选单程新票价（或查起止站）</div>
+            <div class="guide-step-desc">知道新票价直接点数字，右侧立刻出最省方案；不知道可点「查起止站」，或切顶部「地图」查全网涨跌热力与「提前 1 站下车省钱」彩蛋。</div>
+          </div>
+        </div>
+
+        <div class="guide-step-card">
+          <div class="guide-visual" aria-hidden="true">
+            <div class="guide-mini-date">📅 12/07 · 下周一</div>
+            <div class="guide-mini-cal">
+              <span class="guide-mini-day">7 通勤</span>
+              <span class="guide-mini-day is-off">8 请假*</span>
+              <span class="guide-mini-chip">‹ 1/4 ›</span>
+            </div>
+          </div>
+          <div>
+            <div class="guide-step-title">② 定开卡日 &amp; 翻 4 期日历标请假</div>
+            <div class="guide-step-desc">选好开卡日与排班（支持双休 / 大小周 / 做六休一 / 自定义轮班）；下方日历支持翻看未来 4 期，点任意格子即可标记请假或加班。</div>
+          </div>
+        </div>
+
+        <div class="guide-step-card">
+          <div class="guide-visual" aria-hidden="true">
+            <div class="guide-mini-verdict">首张 45次 ¥210</div>
+            <div class="guide-mini-flow">节前刷码 → 复工开卡</div>
+          </div>
+          <div>
+            <div class="guide-step-title">③ 看懂右侧「滚动买卡时间线」</div>
+            <div class="guide-step-desc">引擎自动算穿未来 12 个月：次卡用完即续购，遇春节/五一/国庆长假会自动提示「节前先刷码、节后复工再开卡」，不把次数浪费在假期里。</div>
+          </div>
+        </div>
+
+        <div class="guide-step-card">
+          <div class="guide-visual" aria-hidden="true">
+            <div class="guide-mini-row">
+              <span class="guide-mini-chip">🚌 +公交</span>
+              <span class="guide-mini-chip">🚆 市域</span>
+            </div>
+            <div class="guide-mini-row">
+              <span class="guide-mini-chip">1单程</span>
+              <span class="guide-mini-chip is-green">2往返</span>
+              <span class="guide-mini-chip">3早中晚</span>
+            </div>
+          </div>
+          <div>
+            <div class="guide-step-title">④ 「更多微调」覆盖全场景通勤</div>
+            <div class="guide-step-desc">展开冰蓝色「更多微调」可配公交/市域换乘、早晚返程不同价、每日 1/2/3 趟、周末额外出行、月中已刷金额与出差/离职截止日。</div>
+          </div>
+        </div>
+
+        <div class="guide-step-card">
+          <div class="guide-visual" aria-hidden="true">
+            <div class="guide-mini-row">
+              <span class="guide-mini-chip is-green">🎫 余卡/退卡</span>
+              <span class="guide-mini-chip">💾 存方案</span>
+              <span class="guide-mini-chip">📤 分享海报</span>
+            </div>
+          </div>
+          <div>
+            <div class="guide-step-title">⑤ 余卡止损、多方案存档与分享</div>
+            <div class="guide-step-desc">手头已有次卡突然出差？点「余卡/退卡」算退卡划不划算；点「存方案」可存 4 套方案给家人/朋友一键切换；算完可复制链接或晒带二维码海报。</div>
+          </div>
+        </div>
+
+        <div class="guide-formula-tip">
+          💡 <b>省钱速记</b>：单程 ¥3–4 优先刷码享满 90 打 9 折；单程 ¥6+ 高频通勤首选 45/60 次卡；次卡快到期用不完时周末短途统统刷次卡。
+        </div>
+      </div>
+      <div class="modal-foot guide-foot">
+        <button type="button" class="btn-secondary" id="guide-try-demo">✨ 试算示例（¥8 通勤）</button>
+        <button type="button" class="btn-primary" id="guide-got-it">知道了，开始算</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 更新日志 & 优化路线图弹窗 -->
+  <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-modal-title" hidden>
+    <div class="modal-box cl-modal-box">
+      <div class="modal-head">
+        <h3 id="changelog-modal-title">📋 版本迭代 &amp; 正在优化</h3>
+        <button type="button" class="icon-btn" id="changelog-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body cl-modal-body">
+        <div class="seg-group fb-tabs cl-tabs" id="cl-modal-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-cl-tab="history">📜 历史迭代</button>
+          <button type="button" class="seg-btn" data-cl-tab="roadmap">🚧 正在优化</button>
+          <button type="button" class="seg-btn" data-cl-tab="thanks">🙏 网友致谢</button>
+        </div>
+        <div id="cl-modal-content" class="cl-modal-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

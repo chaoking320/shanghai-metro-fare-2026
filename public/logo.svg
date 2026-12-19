@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="sealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d4553a"/>
+      <stop offset="100%" stop-color="#a83220"/>
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="9" fill="url(#sealGrad)"/>
+  <path d="M8.5 26V13.5C8.5 10.46 10.96 8 14 8h8c3.04 0 5.5 2.46 5.5 5.5V26" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M12.5 25V15.5l5.5 5.8 5.5-5.8V25" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="28.5" cy="7.5" r="2.6" fill="#fbbf24"/>
+</svg>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="../logo.svg" />
+  <title>2026上海地铁省钱攻略专题·计次票/退卡/商圈通勤</title>
+  <meta name="description" content="汇集2026年12月1日上海地铁新票价施行后的实用攻略与热门商圈通勤表：计次票vs满90打9折盈亏对照、退卡扣费规则、5大虚拟换乘、提前1站下车省钱、2027节假日买卡日历及陆家嘴/张江/漕河泾等商圈实测。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="dateUpdate" content="2026-12-09" />
+  <link rel="canonical" href="https://metro.shanyiai.site/guides/" />
+  <style>
+    
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #142033;
+      --muted: #5a697f;
+      --line: #e2e8f2;
+      --brand: #1d6feb;
+      --brand-dark: #1454bd;
+      --brand-soft: #ecf3ff;
+      --good: #0f7b56;
+      --good-bg: #e7f7f0;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --neutral-bg: #f1f5f9;
+      --neutral: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+    }
+    .topbar {
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-outline {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      transition: all .15s;
+    }
+    .btn-outline:hover { border-color: var(--brand); color: var(--brand); }
+    .btn-cta {
+      text-decoration: none;
+      background: linear-gradient(135deg, #1d6feb 0%, #2563eb 100%);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(29, 111, 235, .22);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(29, 111, 235, .28); }
+    .wrap {
+      max-width: 1080px;
+      margin: 24px auto 52px;
+      padding: 0 20px;
+    }
+    .tag-good {
+      display: inline-block;
+      background: var(--good-bg);
+      color: var(--good);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag-warn {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      display: inline-block;
+      background: var(--neutral-bg);
+      color: var(--neutral);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .foot {
+      margin-top: 38px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .foot a { color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--brand); }
+
+    .hero {
+      background: linear-gradient(135deg, #0f2957 0%, #1d56b8 60%, #2575e8 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 32px rgba(20, 62, 138, .18);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
+    .hero p { margin: 0 0 18px; color: rgba(255,255,255,.86); font-size: 15px; max-width: 720px; }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .stat-pill strong { display: block; font-size: 15px; }
+    .stat-pill span { font-size: 12px; color: rgba(255,255,255,.8); }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .search-input {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 13px;
+      min-width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--brand); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .guide-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, .03);
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .guide-card:hover {
+      border-color: var(--brand);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(29, 111, 235, .1);
+    }
+    .guide-card.hidden { display: none; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .badge {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .card-meta { font-size: 12px; color: var(--muted); }
+    .guide-card h2 { margin: 0; font-size: 17px; line-height: 1.4; }
+    .guide-card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+    }
+    .cat-label { color: var(--muted); }
+    .more { color: var(--brand); font-weight: 600; }
+    @media (max-width: 640px) {
+      .hero { padding: 22px 18px; }
+      .hero h1 { font-size: 21px; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">🚇 上海地铁 2026 新票价助手</a>
+      <a class="btn-cta" href="../">打开计算器</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>上海地铁 2026 省钱攻略与商圈通勤中心</h1>
+      <p>围绕 2026 年 12 月 1 日调价政策与 2027 节假日调休，整理 6 篇核心省钱攻略 + 8 个热门商圈实测通勤表，帮你精准避开买卡误区。</p>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>0–4km ¥3 起步</strong><span>4/4/4/7/7/10/10km 阶梯</span></div>
+        <div class="stat-pill"><strong>满 ¥90 享 9 折</strong><span>自然月累计 · 1日清零</span></div>
+        <div class="stat-pill"><strong>次卡低至 ¥4.33/次</strong><span>35 / 45 / 60 / 90 次 4 档</span></div>
+        <div class="stat-pill"><strong>全网 418 站实测</strong><span>点击卡片直接带入算例</span></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" id="cat-tabs">
+        <button type="button" class="tab-btn active" data-cat="all">全部 (14)</button>
+        <button type="button" class="tab-btn" data-cat="rules">购票与省钱技巧 (3)</button>
+        <button type="button" class="tab-btn" data-cat="pitfall">避坑与日历 (3)</button>
+        <button type="button" class="tab-btn" data-cat="hub">热门商圈实测 (8)</button>
+      </div>
+      <input type="search" id="guide-search" class="search-input" placeholder="搜商圈/关键词，如 陆家嘴、退卡..." />
+    </div>
+
+    <div class="grid" id="guides-grid">
+      <a class="guide-card" href="./jicipiao-vs-90.html" data-cat="rules" data-search="计次票 vs 满90打9折 单程 ¥3–4 优先刷码享满 90 打 9 折；单程 ¥5 看是否全勤；单程 ¥6 及以上高频通勤买计次票明显更省。 上海地铁计次票划算吗,满90打9折,45次计次票,35次计次票,60次计次票,90次计次票,上海地铁新票价">
+        <div class="card-top">
+          <span class="badge">必看精算</span>
+          <span class="card-meta">3 分钟读完</span>
+        </div>
+        <h2>计次票 vs 满90打9折</h2>
+        <p>单程 ¥3–4 优先刷码享满 90 打 9 折；单程 ¥5 看是否全勤；单程 ¥6 及以上高频通勤买计次票明显更省。</p>
+        <div class="card-foot">
+          <span class="cat-label">购票精算</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./tuika-guize.html" data-cat="pitfall" data-search="计次票退卡与止损 同一用户每自然年最多退 3 次；已使用部分退卡按“已乘原价总额”扣除，先算再退避免倒贴。 上海地铁计次票退卡,计次票怎么退,上海地铁次卡退票扣费,余卡止损">
+        <div class="card-top">
+          <span class="badge">避坑必读</span>
+          <span class="card-meta">2 分钟读完</span>
+        </div>
+        <h2>计次票退卡与止损</h2>
+        <p>同一用户每自然年最多退 3 次；已使用部分退卡按“已乘原价总额”扣除，先算再退避免倒贴。</p>
+        <div class="card-foot">
+          <span class="cat-label">避坑规则</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./xuni-huancheng.html" data-cat="rules" data-search="5大虚拟换乘红利 30 分钟内使用同一支付介质出站换乘可享连续计费，避免重复支付 3 元起步价；单程票除外。 上海地铁虚拟换乘,出站换乘连续计费,上海地铁换乘省钱,沪交财2026 477号">
+        <div class="card-top">
+          <span class="badge">省钱技巧</span>
+          <span class="card-meta">2 分钟读完</span>
+        </div>
+        <h2>5大虚拟换乘红利</h2>
+        <p>30 分钟内使用同一支付介质出站换乘可享连续计费，避免重复支付 3 元起步价；单程票除外。</p>
+        <div class="card-foot">
+          <span class="cat-label">省钱技巧</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./tiqian-yizhan.html" data-cat="rules" data-search="提前1站下车省钱 当路线里程刚过跳价阈值（如 8km/12km/16km/23km）几百米时，提前 1 站出站往往立省 ¥1。 上海地铁提前一站下车,上海地铁票价临界点,上海地铁省钱技巧,跨阶梯站点">
+        <div class="card-top">
+          <span class="badge">黑科技检测</span>
+          <span class="card-meta">2 分钟读完</span>
+        </div>
+        <h2>提前1站下车省钱</h2>
+        <p>当路线里程刚过跳价阈值（如 8km/12km/16km/23km）几百米时，提前 1 站出站往往立省 ¥1。</p>
+        <div class="card-foot">
+          <span class="cat-label">黑科技检测</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./holiday-2027.html" data-cat="pitfall" data-search="2027 节假日买卡日历 遇到长假月份，切忌在月底或节前几天盲目激活 45/60 次卡，否则次数极易作废。 2027上海地铁买卡日历,调休地铁计次票,春节买计次票划算吗,国庆地铁买卡">
+        <div class="card-top">
+          <span class="badge">周期规划</span>
+          <span class="card-meta">3 分钟读完</span>
+        </div>
+        <h2>2027 节假日买卡日历</h2>
+        <p>遇到长假月份，切忌在月底或节前几天盲目激活 45/60 次卡，否则次数极易作废。</p>
+        <div class="card-foot">
+          <span class="cat-label">周期规划</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./shiti-ka-pay.html" data-cat="pitfall" data-search="计次票购买与激活指南 线下窗口不售卖；购票后务必在 7 个自然日内手动激活；手机 pay 仅支持 62 开头银联信用卡。 上海地铁计次票在哪买,metro大都会计次票,随申行计次票,apple pay地铁计次票,银联卡计次票">
+        <div class="card-top">
+          <span class="badge">新手入门</span>
+          <span class="card-meta">2 分钟读完</span>
+        </div>
+        <h2>计次票购买与激活指南</h2>
+        <p>线下窗口不售卖；购票后务必在 7 个自然日内手动激活；手机 Pay 仅支持 62 开头银联信用卡。</p>
+        <div class="card-foot">
+          <span class="cat-label">新手入门</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-lujiazui.html" data-cat="hub" data-search="陆家嘴通勤新票价 覆盖 2号线 / 14号线，实测 8 个热门居住区到陆家嘴的新旧票价变化与最优买卡建议。 陆家嘴地铁新票价,陆家嘴地铁计次票划算吗,去陆家嘴地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>陆家嘴通勤新票价</h2>
+        <p>覆盖 2号线 / 14号线，实测 8 个热门居住区到陆家嘴的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-zhangjiang.html" data-cat="hub" data-search="张江高科通勤新票价 覆盖 2号线，实测 8 个热门居住区到张江高科的新旧票价变化与最优买卡建议。 张江高科地铁新票价,张江高科地铁计次票划算吗,去张江高科地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>张江高科通勤新票价</h2>
+        <p>覆盖 2号线，实测 8 个热门居住区到张江高科的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-caohejing.html" data-cat="hub" data-search="漕河泾开发区通勤新票价 覆盖 9号线，实测 8 个热门居住区到漕河泾开发区的新旧票价变化与最优买卡建议。 漕河泾开发区地铁新票价,漕河泾开发区地铁计次票划算吗,去漕河泾开发区地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>漕河泾开发区通勤新票价</h2>
+        <p>覆盖 9号线，实测 8 个热门居住区到漕河泾开发区的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-hongqiao.html" data-cat="hub" data-search="虹桥火车站通勤新票价 覆盖 2号线 / 10号线 / 17号线 / 市域机场线，实测 7 个热门居住区到虹桥火车站的新旧票价变化与最优买卡建议。 虹桥火车站地铁新票价,虹桥火车站地铁计次票划算吗,去虹桥火车站地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>虹桥火车站通勤新票价</h2>
+        <p>覆盖 2号线 / 10号线 / 17号线 / 市域机场线，实测 7 个热门居住区到虹桥火车站的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-renminguangchang.html" data-cat="hub" data-search="人民广场通勤新票价 覆盖 1号线 / 2号线 / 8号线，实测 8 个热门居住区到人民广场的新旧票价变化与最优买卡建议。 人民广场地铁新票价,人民广场地铁计次票划算吗,去人民广场地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>人民广场通勤新票价</h2>
+        <p>覆盖 1号线 / 2号线 / 8号线，实测 8 个热门居住区到人民广场的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-xujiahui.html" data-cat="hub" data-search="徐家汇通勤新票价 覆盖 1号线 / 9号线 / 11号线，实测 8 个热门居住区到徐家汇的新旧票价变化与最优买卡建议。 徐家汇地铁新票价,徐家汇地铁计次票划算吗,去徐家汇地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>徐家汇通勤新票价</h2>
+        <p>覆盖 1号线 / 9号线 / 11号线，实测 8 个热门居住区到徐家汇的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-jingansi.html" data-cat="hub" data-search="静安寺通勤新票价 覆盖 2号线 / 7号线 / 14号线，实测 8 个热门居住区到静安寺的新旧票价变化与最优买卡建议。 静安寺地铁新票价,静安寺地铁计次票划算吗,去静安寺地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>静安寺通勤新票价</h2>
+        <p>覆盖 2号线 / 7号线 / 14号线，实测 8 个热门居住区到静安寺的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a>
+
+      <a class="guide-card" href="./hub-wujiaochang.html" data-cat="hub" data-search="五角场通勤新票价 覆盖 10号线，实测 8 个热门居住区到五角场的新旧票价变化与最优买卡建议。 五角场地铁新票价,五角场地铁计次票划算吗,去五角场地铁多少钱,上海地铁2026票价">
+        <div class="card-top">
+          <span class="badge">热门商圈</span>
+          <span class="card-meta">2 分钟速查</span>
+        </div>
+        <h2>五角场通勤新票价</h2>
+        <p>覆盖 10号线，实测 8 个热门居住区到五角场的新旧票价变化与最优买卡建议。</p>
+        <div class="card-foot">
+          <span class="cat-label">热门商圈通勤</span>
+          <span class="more">阅读攻略 →</span>
+        </div>
+      </a></div>
+
+    <footer class="foot">
+      <a href="../">返回计算器首页</a> ·
+      <a href="https://shanyiai.site/" target="_blank" rel="noopener">善意 · ShanYi 主站</a> ·
+      <a href="https://shanyiai.site/tools" target="_blank" rel="noopener">更多实用工具</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var activeCat = 'all';
+      var tabs = document.querySelectorAll('#cat-tabs .tab-btn');
+      var input = document.getElementById('guide-search');
+      var cards = document.querySelectorAll('#guides-grid .guide-card');
+
+      function applyFilter() {
+        var q = (input.value || '').trim().toLowerCase();
+        cards.forEach(function (c) {
+          var matchCat = activeCat === 'all' || c.dataset.cat === activeCat;
+          var matchQ = !q || (c.dataset.search || '').indexOf(q) !== -1;
+          c.classList.toggle('hidden', !(matchCat && matchQ));
+        });
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          activeCat = t.dataset.cat;
+          tabs.forEach(function (x) { x.classList.toggle('active', x === t); });
+          applyFilter();
+        });
+      });
+      input.addEventListener('input', applyFilter);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "shanghai-metro-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "上海地铁 2026 新票价雷达与个人通勤省钱助手",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "node scripts/build_singlefile.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

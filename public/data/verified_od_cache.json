@@ -1,0 +1,92 @@
+{
+  "浦东1号2号航站楼->远东大道": {
+    "origin": "浦东1号2号航站楼",
+    "dest": "远东大道",
+    "km": 8.21,
+    "oldFare": 3,
+    "newFare": 5,
+    "diff": 2,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "人民广场->陆家嘴": {
+    "origin": "人民广场",
+    "dest": "陆家嘴",
+    "km": 2.96,
+    "oldFare": 3,
+    "newFare": 3,
+    "diff": 0,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "虹桥火车站->南京东路": {
+    "origin": "虹桥火车站",
+    "dest": "南京东路",
+    "km": 19.35,
+    "oldFare": 5,
+    "newFare": 7,
+    "diff": 2,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "莘庄->人民广场": {
+    "origin": "莘庄",
+    "dest": "人民广场",
+    "km": 17.24,
+    "oldFare": 5,
+    "newFare": 7,
+    "diff": 2,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "嘉定新城->人民广场": {
+    "origin": "嘉定新城",
+    "dest": "人民广场",
+    "km": 26.92,
+    "oldFare": 6,
+    "newFare": 8,
+    "diff": 2,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "西岑->滴水湖": {
+    "origin": "西岑",
+    "dest": "滴水湖",
+    "km": 127.64,
+    "oldFare": 16,
+    "newFare": 16,
+    "diff": 0,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "迪士尼->陆家嘴": {
+    "origin": "迪士尼",
+    "dest": "陆家嘴",
+    "km": 23.26,
+    "oldFare": 5,
+    "newFare": 8,
+    "diff": 3,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "徐家汇->静安寺": {
+    "origin": "徐家汇",
+    "dest": "静安寺",
+    "km": 3.72,
+    "oldFare": 3,
+    "newFare": 3,
+    "diff": 0,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "上海火车站->上海南站": {
+    "origin": "上海火车站",
+    "dest": "上海南站",
+    "km": 11.74,
+    "oldFare": 4,
+    "newFare": 5,
+    "diff": 1,
+    "verifiedAt": "2026-11-30 11:36:13"
+  },
+  "花桥->江苏路": {
+    "origin": "花桥",
+    "dest": "江苏路",
+    "km": 41.38,
+    "oldFare": 7,
+    "newFare": 10,
+    "diff": 3,
+    "verifiedAt": "2026-11-30 11:36:13"
+  }
+}
