@@ -4081,7 +4081,7 @@ html {
   align-self: flex-start;
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   flex-shrink: 0;
 }
 

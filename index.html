@@ -137,7 +137,7 @@
         <div class="brand-meta">
           <span class="hide-mobile">沪交财〔2026〕477 号</span>
           <span class="sep-dot hide-mobile">·</span>
-          <button type="button" class="topbar-changelog-pill" id="btn-changelog-top" title="查看历史更新与正在优化的功能">📋 v3.0 更新日志</button>
+          <button type="button" class="topbar-changelog-pill" id="btn-changelog-top" title="查看版本迭代记录与网友致谢">📋 v3.0.1 更新日志</button>
           <a href="https://github.com/chaoking320/shanghai-metro-fare-2026" target="_blank" rel="noopener noreferrer" class="topbar-github-pill" id="btn-github-star-top" title="MIT 协议开源，欢迎到 GitHub 点个 Star">
             <svg class="gh-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
             <span>Star<span class="hide-mobile"> · 开源</span></span>
@@ -156,7 +156,7 @@
           🧮 买票最省计算器
         </button>
         <button type="button" class="primary-tab" data-tab="map" role="tab" aria-selected="false">
-          🎯 查票价 &amp; 5元通勤圈
+          🎯 查票价 &amp; 通勤圈
         </button>
       </nav>
 
@@ -175,12 +175,12 @@
 
       <!-- Tab 2：查票价 & 全网涨跌地图 -->
       <div id="tab-panel-map" class="tab-panel">
-        <!-- 官方计费核准提示与纠错横幅（醒目偏差警示，归属查站与通勤圈场景） -->
-        <aside class="official-audit-card is-warn" id="official-disclaimer-bar">
+        <!-- 官方全量票价矩阵已核准提示横幅（归属查站与通勤圈场景） -->
+        <aside class="official-audit-card" id="official-disclaimer-bar">
           <div class="oac-top">
             <div class="oac-badge-group">
-              <span class="oac-badge-pill">⚠️ 路径拓扑估算 · 仅供参考</span>
-              <span class="oac-badge-sub">买票省钱精算完全准确 · 查站票价可能 ±1 元偏差</span>
+              <span class="oac-badge-pill">✅ 官方全量矩阵 · 99.93% 覆盖</span>
+              <span class="oac-badge-sub">已收录 85,843 / 85,905 对常规站官方实测票价</span>
             </div>
             <div class="oac-actions">
               <a href="https://service.shmetro.com/cphc/index.htm" target="_blank" rel="noopener noreferrer" class="oac-btn-official">
@@ -193,8 +193,8 @@
             </div>
           </div>
           <p class="oac-content">
-            受地下实际轨线弯折与计费口径影响，部分跨线或里程压线站查询结果可能与实测相差 <b>±1 元</b>。
-            <strong class="oac-warn-highlight">实际票价请务必以 Metro 大都会 / 官方核准为准</strong>，发现偏差欢迎随手捉虫校准～
+            本工具已接入申通地铁官方全量票价矩阵（<b>85,843</b> 对实测核准），仅极少数异常或非传统站点自动回退校准里程估算。
+            <strong>最终实付请仍以 Metro 大都会 / 闸机扣费为准</strong>，发现任何偏差欢迎随手捉虫校准～
           </p>
         </aside>
 
@@ -372,6 +372,8 @@
         <button type="button" class="topbar-link-btn" id="btn-changelog-foot">更新日志 &amp; 优化计划</button>
         <span class="sep-dot">·</span>
         <button type="button" class="topbar-link-btn" id="btn-thanks-foot">🙏 网友致谢墙</button>
+        <span class="sep-dot">·</span>
+        <a href="/algo-slides/" class="topbar-link-btn" id="btn-algo-slides-foot">算法演进演示</a>
         <span class="sep-dot">·</span>
         <a href="/classic/" class="topbar-link-btn" id="btn-switch-classic-foot">经典旧版</a>
         <span class="sep-dot">·</span>
@@ -593,17 +595,16 @@
     </div>
   </div>
 
-  <!-- 更新日志 & 优化路线图弹窗 -->
+  <!-- 更新日志 & 网友致谢弹窗 -->
   <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-modal-title" hidden>
     <div class="modal-box cl-modal-box">
       <div class="modal-head">
-        <h3 id="changelog-modal-title">📋 版本迭代 &amp; 正在优化</h3>
+        <h3 id="changelog-modal-title">📋 版本迭代 &amp; 网友致谢</h3>
         <button type="button" class="icon-btn" id="changelog-close" aria-label="关闭弹窗">✕</button>
       </div>
       <div class="modal-body cl-modal-body">
         <div class="seg-group fb-tabs cl-tabs" id="cl-modal-tabs" role="tablist">
           <button type="button" class="seg-btn active" data-cl-tab="history">📜 历史迭代</button>
-          <button type="button" class="seg-btn" data-cl-tab="roadmap">🚧 正在优化</button>
           <button type="button" class="seg-btn" data-cl-tab="thanks">🙏 网友致谢</button>
         </div>
         <div id="cl-modal-content" class="cl-modal-content"></div>

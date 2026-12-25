@@ -153,14 +153,21 @@ def main():
     parser = argparse.ArgumentParser(description="Crawl all Shanghai Metro official OD fares")
     parser.add_argument("--delay", type=float, default=1.5, help="Base delay in seconds between requests (default: 1.5)")
     parser.add_argument("--backoff", type=float, default=5.0, help="Base backoff in seconds on rate limit/error (default: 5.0)")
+    parser.add_argument("--max-retries", type=int, default=3, help="Max attempts per pair before logging to failed file and skipping (0 = infinite)")
     parser.add_argument("--limit", type=int, default=0, help="Stop after N new requests (0 = unlimited)")
     parser.add_argument("--shard", type=str, default="", help="Shard spec like 0/2 or 1/2")
     parser.add_argument("--reverse", action="store_true", help="Iterate todo list from tail to head")
     parser.add_argument("--out", type=str, default="", help="Custom output jsonl path")
+    parser.add_argument("--failed-out", type=str, default="", help="Custom failed pairs jsonl path (default: <out>_failed.jsonl)")
     parser.add_argument("--dry-run", action="store_true", help="Only inspect mapping and remaining count")
     args = parser.parse_args()
 
     out_file = os.path.abspath(args.out) if args.out else RAW_OUT_FILE
+    if args.failed_out:
+        failed_file = os.path.abspath(args.failed_out)
+    else:
+        base, ext = os.path.splitext(out_file)
+        failed_file = f"{base}_failed{ext or '.jsonl'}"
 
     with open(METRO_DATA_FILE, "r", encoding="utf-8") as f:
         metro_data = json.load(f)
@@ -212,11 +219,13 @@ def main():
         return
 
     os.makedirs(os.path.dirname(out_file), exist_ok=True)
+    os.makedirs(os.path.dirname(failed_file), exist_ok=True)
     consecutive_errors = 0
     processed = 0
+    failed_count = 0
     start_ts = time.time()
 
-    with open(out_file, "a", encoding="utf-8") as out_f:
+    with open(out_file, "a", encoding="utf-8") as out_f, open(failed_file, "a", encoding="utf-8") as fail_f:
         for a, b in todo:
             if args.limit > 0 and processed >= args.limit:
                 print(f"[INFO] Reached --limit {args.limit}, stopping cleanly.")
@@ -227,9 +236,17 @@ def main():
                 # 同一物理枢纽不同线别名（如 国家会展中心 2号线 vs 17号线）
                 continue
 
+            attempt = 0
+            last_err = ""
+            saved = False
             while True:
+                attempt += 1
+                # 偶数次尝试自动反向查询 (endId -> startId)，规避官网部分站对单向 404/500 的 bug
+                use_reverse = (attempt % 2 == 0)
+                q_from, q_to = (cb, ca) if use_reverse else (ca, cb)
+                dir_tag = "REV" if use_reverse else "FWD"
                 try:
-                    fare = fetch_official_fare(ca, cb)
+                    fare = fetch_official_fare(q_from, q_to)
                     consecutive_errors = 0
                     if fare is not None:
                         rec = {
@@ -238,25 +255,48 @@ def main():
                             "new": fare,
                             "ts": datetime.datetime.now().isoformat(timespec="seconds"),
                         }
+                        if use_reverse:
+                            rec["rev"] = True
                         out_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                         out_f.flush()
+                        saved = True
+                        processed += 1
+                        break
                     else:
-                        print(f"[WARN] Empty pathList for {a}({ca}) -> {b}({cb}), skipping.")
-                    processed += 1
-                    break
+                        last_err = f"Empty pathList ({dir_tag})"
+                        print(f"[WARN] {last_err} for {a}({q_from}) -> {b}({q_to}) (attempt {attempt})")
                 except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, ValueError, TypeError) as e:
                     consecutive_errors += 1
-                    wait_s = min(60.0, args.backoff * (2 ** min(consecutive_errors - 1, 3)))
-                    print(f"[RATE/ERR] {a}->{b} failed ({e}); sleeping {wait_s:.1f}s (streak={consecutive_errors})")
-                    time.sleep(wait_s)
+                    last_err = f"{type(e).__name__}: {e} ({dir_tag})"
+
+                if args.max_retries > 0 and attempt >= args.max_retries:
+                    fail_rec = {
+                        "a": a,
+                        "b": b,
+                        "ca": ca,
+                        "cb": cb,
+                        "attempts": attempt,
+                        "error": last_err,
+                        "ts": datetime.datetime.now().isoformat(timespec="seconds"),
+                    }
+                    fail_f.write(json.dumps(fail_rec, ensure_ascii=False) + "\n")
+                    fail_f.flush()
+                    failed_count += 1
+                    processed += 1
+                    print(f"[SKIP/FAIL] {a}->{b} failed after {attempt} attempts ({last_err}); logged to {os.path.basename(failed_file)}")
+                    break
+
+                wait_s = min(60.0, args.backoff * (2 ** min(attempt - 1, 3)))
+                print(f"[RATE/ERR] {a}->{b} [{dir_tag}] failed ({last_err}); sleeping {wait_s:.1f}s (attempt={attempt}/{args.max_retries or 'inf'}, streak={consecutive_errors})")
+                time.sleep(wait_s)
 
             if processed % 100 == 0:
                 elapsed = time.time() - start_ts
                 rate = processed / elapsed if elapsed > 0 else 0
                 eta_h = (len(todo) - processed) / rate / 3600.0 if rate > 0 else 0
-                print(f"[PROGRESS] {processed}/{len(todo)} | {rate:.2f} req/s | ETA {eta_h:.1f}h")
+                print(f"[PROGRESS] {processed}/{len(todo)} (fail={failed_count}) | {rate:.2f} req/s | ETA {eta_h:.1f}h")
 
-            # 1.5s 基准间隔 + ±0.15s 抖动
+            # 基准间隔 + ±0.15s 抖动
             jitter = random.uniform(-0.15, 0.15)
             time.sleep(max(0.5, args.delay + jitter))
 
