@@ -1564,7 +1564,6 @@ export function createCyclePlanner(
     state.holidayMode = state.holidayMode === 'noAdjust' ? 'full' : 'noAdjust';
     state.customSched.skipHolidays = true;
     state.customOverrides.clear();
-    calPage = 0;
     trackEvent('cp_hol_mode_change', state.holidayMode);
     render();
   });
