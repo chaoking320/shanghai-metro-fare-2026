@@ -11,6 +11,7 @@ import {
   evaluateCycle,
   findOptimalStartDate,
   formatLocalDate,
+  parseLocalDate,
   getQuickDateShortcuts,
   HOLIDAY_MODES,
   HOLIDAYS_2026,
