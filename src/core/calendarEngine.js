@@ -194,13 +194,24 @@ export function isIsoWeekSatAlt(dateStr) {
   return weeks % 2 === 0;
 }
 
-export function classifyDay(dateStr, scheduleMode = 'standard', customSched = null) {
+export const HOLIDAY_MODES = ['full', 'noAdjust', 'none'];
+
+export function resolveHolidayMode(scheduleMode = 'standard', customSched = null, holidayMode = null) {
+  if (HOLIDAY_MODES.includes(holidayMode)) return holidayMode;
+  if (scheduleMode === 'custom' && customSched && customSched.skipHolidays === false) {
+    return 'none';
+  }
+  return 'full';
+}
+
+export function classifyDay(dateStr, scheduleMode = 'standard', customSched = null, holidayMode = null) {
   const wd = getWeekday(dateStr);
   const holidayName = HOLIDAYS_2026[dateStr] || HOLIDAYS_2027[dateStr] || '';
   const adjustName = ADJUST_WORKDAYS_2026[dateStr] || ADJUST_WORKDAYS_2027[dateStr] || '';
+  const mode = resolveHolidayMode(scheduleMode, customSched, holidayMode);
 
   if (scheduleMode === 'custom' && customSched) {
-    if (customSched.skipHolidays !== false && holidayName) {
+    if (mode !== 'none' && holidayName) {
       return { dayType: 'holiday', holidayName, defaultCommute: false };
     }
     if (customSched.kind === 'rotation') {
@@ -213,7 +224,7 @@ export function classifyDay(dateStr, scheduleMode = 'standard', customSched = nu
       const isWork = pos < workD;
       return { dayType: isWork ? 'work' : 'weekend', holidayName: isWork ? '轮班' : '', defaultCommute: isWork };
     }
-    if (customSched.skipHolidays !== false && adjustName) {
+    if (mode === 'full' && adjustName) {
       return { dayType: 'adjust', holidayName: adjustName, defaultCommute: true };
     }
     const wds = Array.isArray(customSched.weekdays) ? customSched.weekdays : [1, 3, 5];
@@ -221,10 +232,10 @@ export function classifyDay(dateStr, scheduleMode = 'standard', customSched = nu
     return { dayType: isWork ? 'work' : 'weekend', holidayName: '', defaultCommute: isWork };
   }
 
-  if (holidayName) {
+  if (mode !== 'none' && holidayName) {
     return { dayType: 'holiday', holidayName, defaultCommute: false };
   }
-  if (adjustName) {
+  if (mode === 'full' && adjustName) {
     return {
       dayType: 'adjust',
       holidayName: adjustName,
@@ -256,6 +267,7 @@ export function buildCycleCalendar({
   windowDays = 31,
   scheduleMode = 'standard',
   customSched = null,
+  holidayMode = null,
   customOverrides = null,
 }) {
   const days = [];
@@ -263,7 +275,7 @@ export function buildCycleCalendar({
     const dateStr = addDays(startDateStr, i);
     const dt = parseLocalDate(dateStr);
     const wd = dt.getDay();
-    const cls = classifyDay(dateStr, scheduleMode, customSched);
+    const cls = classifyDay(dateStr, scheduleMode, customSched, holidayMode);
     const hasOverride = customOverrides && customOverrides.has(dateStr);
     const isCommute = hasOverride ? Boolean(customOverrides.get(dateStr)) : cls.defaultCommute;
 
@@ -569,6 +581,7 @@ export function findOptimalStartDate({
   windowDays = 31,
   scheduleMode = 'standard',
   customSched = null,
+  holidayMode = null,
   primaryOld,
   primaryNew,
   returnOld = 0,
@@ -576,17 +589,17 @@ export function findOptimalStartDate({
   perDayTrips = 2,
   thirdNew = 0,
 }) {
-  const baseDays = buildCycleCalendar({ startDateStr, windowDays, scheduleMode, customSched });
+  const baseDays = buildCycleCalendar({ startDateStr, windowDays, scheduleMode, customSched, holidayMode });
   const baseEval = evaluateCycle({ days: baseDays, primaryOld, primaryNew, returnOld, returnNew, perDayTrips, thirdNew });
   const baseWorkDays = baseEval.commuteDaysCount;
 
   let bestCand = null;
   for (let shift = 1; shift <= 26; shift++) {
     const candStart = addDays(startDateStr, shift);
-    const cls = classifyDay(candStart, scheduleMode, customSched);
+    const cls = classifyDay(candStart, scheduleMode, customSched, holidayMode);
     if (!cls.defaultCommute) continue; // 只建议在通勤日激活
 
-    const candDays = buildCycleCalendar({ startDateStr: candStart, windowDays, scheduleMode, customSched });
+    const candDays = buildCycleCalendar({ startDateStr: candStart, windowDays, scheduleMode, customSched, holidayMode });
     const candEval = evaluateCycle({ days: candDays, primaryOld, primaryNew, returnOld, returnNew, perDayTrips, thirdNew });
     const gain = candEval.commuteDaysCount - baseWorkDays;
 
@@ -595,7 +608,7 @@ export function findOptimalStartDate({
         // 统计从原起点到 candStart 前一天的过渡通勤日
         let preGapWorkDays = 0;
         for (let j = 0; j < shift; j++) {
-          if (classifyDay(addDays(startDateStr, j), scheduleMode, customSched).defaultCommute) {
+          if (classifyDay(addDays(startDateStr, j), scheduleMode, customSched, holidayMode).defaultCommute) {
             preGapWorkDays++;
           }
         }
@@ -627,6 +640,7 @@ export function buildYearOverview({
   thirdNew = 0,
   scheduleMode = 'standard',
   customSched = null,
+  holidayMode = null,
   windowDays = 31,
 }) {
   const months = [
@@ -646,7 +660,7 @@ export function buildYearOverview({
 
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${ym}-${String(d).padStart(2, '0')}`;
-      const cls = classifyDay(ds, scheduleMode, customSched);
+      const cls = classifyDay(ds, scheduleMode, customSched, holidayMode);
       if (cls.holidayName && cls.dayType === 'holiday') hols.add(cls.holidayName);
       if (cls.defaultCommute) {
         monthWorkDays++;
@@ -657,7 +671,7 @@ export function buildYearOverview({
       }
     }
 
-    const cycleDays = buildCycleCalendar({ startDateStr: firstWorkday, windowDays, scheduleMode, customSched });
+    const cycleDays = buildCycleCalendar({ startDateStr: firstWorkday, windowDays, scheduleMode, customSched, holidayMode });
     const res = evaluateCycle({ days: cycleDays, primaryOld, primaryNew, returnOld, returnNew, perDayTrips, thirdNew });
 
     return {

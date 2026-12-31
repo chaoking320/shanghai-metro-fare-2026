@@ -61,6 +61,7 @@ function buildTrips({
   endDateStr = '',
   scheduleMode,
   customSched = null,
+  holidayMode = null,
   windowDays,
   cycles,
   primaryNew,
@@ -82,7 +83,7 @@ function buildTrips({
   const days = [];
   for (let i = 0; i < totalDays; i++) {
     const dateStr = addDays(startDateStr, i);
-    const cls = classifyDay(dateStr, scheduleMode, customSched);
+    const cls = classifyDay(dateStr, scheduleMode, customSched, holidayMode);
     const hasOv = overrides && overrides.has(dateStr);
     days.push({
       index: i,
@@ -349,6 +350,7 @@ export function planMultiCycle({
   endDateStr = '',
   scheduleMode = 'standard',
   customSched = null,
+  holidayMode = null,
   windowDays = 31,
   cycles = 2,
   primaryNew,
@@ -374,6 +376,7 @@ export function planMultiCycle({
     endDateStr,
     scheduleMode,
     customSched,
+    holidayMode,
     windowDays,
     cycles,
     primaryNew,
@@ -557,7 +560,7 @@ export function planMultiCycle({
       let spillWorkDays = 0;
       let curDs = addDays(endDate, 1);
       while (curDs <= b.validToStr) {
-        if (classifyDay(curDs, scheduleMode, customSched).defaultCommute) spillWorkDays++;
+        if (classifyDay(curDs, scheduleMode, customSched, holidayMode).defaultCommute) spillWorkDays++;
         curDs = addDays(curDs, 1);
       }
       const spillTrips = spillWorkDays * perDayTrips;
@@ -590,7 +593,7 @@ export function planMultiCycle({
     const scanStart = cardLastRideDate[0] || buys[0].dateStr;
     let curDs = addDays(scanStart, 1);
     while (curDs < buys[1].dateStr) {
-      const cls = classifyDay(curDs, scheduleMode, customSched);
+      const cls = classifyDay(curDs, scheduleMode, customSched, holidayMode);
       if (cls.dayType === 'holiday' && cls.holidayName && !gapHolidaySet.has(cls.holidayName)) {
         gapHolidaySet.add(cls.holidayName);
         gapHolidays.push(cls.holidayName);
@@ -605,7 +608,7 @@ export function planMultiCycle({
     const seen = new Set();
     let curDs = addDays(startExclusive, 1);
     while (curDs < endExclusive) {
-      const cls = classifyDay(curDs, scheduleMode, customSched);
+      const cls = classifyDay(curDs, scheduleMode, customSched, holidayMode);
       if (cls.dayType === 'holiday' && cls.holidayName && !seen.has(cls.holidayName)) {
         seen.add(cls.holidayName);
         out.push(cls.holidayName);

@@ -4486,6 +4486,11 @@ html {
     flex-direction: column;
     gap: 3px;
   }
+  .cl-item-kind {
+    flex: 0 0 auto;
+    width: auto;
+    align-self: flex-start;
+  }
 }
 
 /* 在线留言板表单 */
@@ -6081,4 +6086,37 @@ html {
 .share-copy-url-btn:hover {
   border-color: #0284c7;
   background: #f0f9ff;
+}
+
+/* 通勤规律行内「不调休」轻开关 */
+.cp-sched-row {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.cp-noadj-chip {
+  margin-left: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.cp-noadj-chip.active {
+  border-style: solid;
+  border-color: #0f766e;
+  background: #ecfdf5;
+  color: #0f766e;
+  font-weight: 600;
+}
+.cp-noadj-chip.active::before {
+  content: '✓ ';
+}
+@media (max-width: 480px) {
+  .cp-noadj-chip {
+    margin-left: auto;
+  }
 }

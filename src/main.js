@@ -167,6 +167,8 @@ async function bootstrap() {
   const paramCsa = Number(params.get('csa'));
   const paramCsr = Number(params.get('csr'));
   const paramCsh = params.get('csh');
+  const paramHm = params.get('hm');
+  const VALID_HOL_MODES = ['full', 'noAdjust', 'none'];
   const paramOv = params.get('ov');
 
   const urlOverrides = [];
@@ -198,10 +200,20 @@ async function bootstrap() {
         }
       : null;
 
+  const urlHolidayMode = VALID_HOL_MODES.includes(paramHm)
+    ? paramHm
+    : paramCsh === '0'
+      ? 'none'
+      : null;
+
   const initialCyclePrefs = {
     startDateStr: paramDate || fb(savedStartDate, undefined),
     windowDays: 31,
     scheduleMode: paramSched || fb(savedSched, 'standard'),
+    holidayMode:
+      urlHolidayMode ||
+      (VALID_HOL_MODES.includes(saved.holidayMode) ? saved.holidayMode : null) ||
+      (saved.customSched && saved.customSched.skipHolidays === false ? 'none' : 'full'),
     primaryNew: paramFare || fb(saved.primaryNew, 8),
     primaryOld: paramFare ? inferOldFare(paramFare) : fb(saved.primaryOld, 5),
     extraTrips: params.has('ex') && Number.isFinite(paramEx) ? Math.min(30, Math.max(0, Math.round(paramEx))) : fb(saved.extraTrips, 0),
@@ -334,6 +346,7 @@ async function bootstrap() {
       startDateStr: cs.startDateStr,
       windowDays: cs.windowDays,
       scheduleMode: cs.scheduleMode,
+      holidayMode: cs.holidayMode || 'full',
       primaryNew: cs.primaryNew,
       primaryOld: cs.primaryOld,
       extraTrips: cs.extraTrips,
@@ -368,6 +381,9 @@ async function bootstrap() {
       u.searchParams.set('fare', String(cs.primaryNew));
       u.searchParams.set('date', cs.startDateStr);
       u.searchParams.set('sched', cs.scheduleMode);
+      if (cs.holidayMode && cs.holidayMode !== 'full') {
+        u.searchParams.set('hm', cs.holidayMode);
+      }
       if (cs.scheduleMode === 'custom' && cs.customSched) {
         u.searchParams.set('csk', cs.customSched.kind);
         if (cs.customSched.kind === 'rotation') {
