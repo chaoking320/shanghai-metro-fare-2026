@@ -12,6 +12,7 @@ import {
   findOptimalStartDate,
   formatLocalDate,
   getQuickDateShortcuts,
+  HOLIDAY_MODES,
   HOLIDAYS_2026,
   ADJUST_WORKDAYS_2026,
   HOLIDAYS_2027,
@@ -115,6 +116,11 @@ export function createCyclePlanner(
     leaveDays: initialPrefs.leaveDays ?? 0,
     priorMonthSpent: initialPrefs.priorMonthSpent ?? 0,
     endDateStr: initialPrefs.endDateStr || '',
+    holidayMode: HOLIDAY_MODES.includes(initialPrefs.holidayMode)
+      ? initialPrefs.holidayMode
+      : initialPrefs.customSched && initialPrefs.customSched.skipHolidays === false
+        ? 'none'
+        : 'full',
     customSched: initialPrefs.customSched
       ? {
           kind: initialPrefs.customSched.kind === 'rotation' ? 'rotation' : 'weekdays',
@@ -250,6 +256,15 @@ export function createCyclePlanner(
             </div>
           </div>
 
+          <div class="cp-ctrl-row">
+            <label class="cp-label">节假日</label>
+            <div class="seg-group" id="cp-hol-switch">
+              <button type="button" class="seg-btn ${state.holidayMode === 'full' ? 'active' : ''}" data-hol="full">放假+调休</button>
+              <button type="button" class="seg-btn ${state.holidayMode === 'noAdjust' ? 'active' : ''}" data-hol="noAdjust">不调休</button>
+              <button type="button" class="seg-btn ${state.holidayMode === 'none' ? 'active' : ''}" data-hol="none">不放假</button>
+            </div>
+          </div>
+
           <!-- 自定义排班面板（每周3/4天、做一休一、做二休二等全覆盖） -->
           <div class="cp-custom-sched" id="cp-custom-sched-box" hidden>
             <div class="cp-cs-head">
@@ -283,12 +298,6 @@ export function createCyclePlanner(
               <span>天 · 休</span>
               <input type="number" id="cp-rot-rest" min="1" max="14" value="${state.customSched.restDays}" class="cp-num-in cp-num-sm" />
               <span>天</span>
-            </div>
-            <div class="cp-cs-foot">
-              <label class="cp-rot-hol">
-                <input type="checkbox" id="cp-rot-skip-hol" ${state.customSched.skipHolidays ? 'checked' : ''} />
-                <span id="cp-skip-hol-label">跟随法定节假日与调休补班</span>
-              </label>
             </div>
           </div>
 
@@ -635,7 +644,18 @@ export function createCyclePlanner(
 
   function getActiveCustomSched() {
     if (state.scheduleMode !== 'custom') return null;
-    return { ...state.customSched, anchorDate: state.startDateStr };
+    return {
+      ...state.customSched,
+      skipHolidays: state.holidayMode !== 'none',
+      anchorDate: state.startDateStr,
+    };
+  }
+
+  function getMaxCalPages() {
+    const startDt = parseLocalDate(state.startDateStr || '2026-12-01');
+    const maxDt = parseLocalDate('2027-12-31');
+    const totalDays = Math.max(1, Math.round((maxDt - startDt) / 86400000) + 1);
+    return Math.max(1, Math.ceil(totalDays / state.windowDays));
   }
 
   function buildAdjustedDays() {
@@ -644,6 +664,7 @@ export function createCyclePlanner(
       windowDays: state.windowDays,
       scheduleMode: state.scheduleMode,
       customSched: getActiveCustomSched(),
+      holidayMode: state.holidayMode,
       customOverrides: state.customOverrides,
     });
   }
@@ -714,6 +735,9 @@ export function createCyclePlanner(
     mountEl.querySelectorAll('#cp-sched-switch .seg-btn').forEach((b) =>
       b.classList.toggle('active', b.dataset.sched === state.scheduleMode)
     );
+    mountEl.querySelectorAll('#cp-hol-switch .seg-btn').forEach((b) =>
+      b.classList.toggle('active', b.dataset.hol === state.holidayMode)
+    );
     mountEl.querySelectorAll('#cp-extra-fare-group .quick-fare-chip').forEach((b) =>
       b.classList.toggle('active', Number(b.dataset.efare) === state.extraNew)
     );
@@ -738,14 +762,8 @@ export function createCyclePlanner(
       );
       const rotW = mountEl.querySelector('#cp-rot-work');
       const rotR = mountEl.querySelector('#cp-rot-rest');
-      const rotHol = mountEl.querySelector('#cp-rot-skip-hol');
       if (rotW && document.activeElement !== rotW) rotW.value = String(state.customSched.workDays);
       if (rotR && document.activeElement !== rotR) rotR.value = String(state.customSched.restDays);
-      if (rotHol) rotHol.checked = state.customSched.skipHolidays !== false;
-      const skipHolLbl = mountEl.querySelector('#cp-skip-hol-label');
-      if (skipHolLbl) {
-        skipHolLbl.textContent = isRot ? '逢法定假日照常放假' : '跟随法定节假日与调休补班';
-      }
     }
 
     let startClampedMsg = '';
@@ -883,6 +901,7 @@ export function createCyclePlanner(
       windowDays: state.windowDays,
       scheduleMode: state.scheduleMode,
       customSched: getActiveCustomSched(),
+      holidayMode: state.holidayMode,
       primaryOld: state.primaryOld,
       primaryNew: state.primaryNew,
       returnOld: retOld,
@@ -903,14 +922,22 @@ export function createCyclePlanner(
       rangeBadge.innerHTML = `有效至 <b>${em}</b> · <b>${evalRes.commuteDaysCount}</b>天班`;
     }
 
+    const maxCalPages = getMaxCalPages();
+    if (calPage >= maxCalPages) calPage = maxCalPages - 1;
+    if (calPage < 0) calPage = 0;
     const viewStart = addDays(state.startDateStr, calPage * state.windowDays);
-    const viewDays = calPage === 0
+    const viewSpan = Math.min(
+      state.windowDays,
+      Math.max(1, Math.round((parseLocalDate('2027-12-31') - parseLocalDate(viewStart)) / 86400000) + 1)
+    );
+    const viewDays = calPage === 0 && viewSpan === state.windowDays
       ? days
       : buildCycleCalendar({
           startDateStr: viewStart,
-          windowDays: state.windowDays,
+          windowDays: viewSpan,
           scheduleMode: state.scheduleMode,
           customSched: getActiveCustomSched(),
+          holidayMode: state.holidayMode,
           customOverrides: state.customOverrides,
         });
     const viewCommuteDays = viewDays.filter((d) => d.isCommute).length;
@@ -918,8 +945,8 @@ export function createCyclePlanner(
     const calNextBtn = mountEl.querySelector('#cp-cal-next');
     const calPageLbl = mountEl.querySelector('#cp-cal-page-lbl');
     if (calPrevBtn) calPrevBtn.disabled = calPage <= 0;
-    if (calNextBtn) calNextBtn.disabled = calPage >= 3;
-    if (calPageLbl) calPageLbl.textContent = `第 ${calPage + 1}/4 期`;
+    if (calNextBtn) calNextBtn.disabled = calPage >= maxCalPages - 1;
+    if (calPageLbl) calPageLbl.textContent = `第 ${calPage + 1}/${maxCalPages} 期`;
 
     mountEl.querySelector('#cp-cal-summary').innerHTML = `
       <b>${viewDays[0]?.dateStr || evalRes.startDate}</b> 至 <b>${viewDays[viewDays.length - 1]?.dateStr || evalRes.endDate}</b>：
@@ -1018,6 +1045,7 @@ export function createCyclePlanner(
         state.startDateStr,
         state.endDateStr,
         state.scheduleMode,
+        state.holidayMode,
         JSON.stringify(activeCustomSched),
         state.primaryNew,
         retNew,
@@ -1037,6 +1065,7 @@ export function createCyclePlanner(
           endDateStr: state.endDateStr,
           scheduleMode: state.scheduleMode,
           customSched: activeCustomSched,
+          holidayMode: state.holidayMode,
           windowDays: state.windowDays,
           cycles: 12,
           primaryNew: state.primaryNew,
@@ -1432,6 +1461,7 @@ export function createCyclePlanner(
       thirdNew: activeThirdNew,
       scheduleMode: state.scheduleMode,
       customSched: getActiveCustomSched(),
+      holidayMode: state.holidayMode,
       windowDays: state.windowDays,
     });
     const yearGrid = mountEl.querySelector('#cp-year-grid');
@@ -1532,6 +1562,19 @@ export function createCyclePlanner(
     });
   });
 
+  mountEl.querySelectorAll('#cp-hol-switch .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.holidayMode = HOLIDAY_MODES.includes(btn.dataset.hol) ? btn.dataset.hol : 'full';
+      state.customSched.skipHolidays = state.holidayMode !== 'none';
+      mountEl.querySelectorAll('#cp-hol-switch .seg-btn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.hol === state.holidayMode)
+      );
+      state.customOverrides.clear();
+      trackEvent('cp_hol_mode_change', state.holidayMode);
+      render();
+    });
+  });
+
   mountEl.querySelector('#cp-cal-prev')?.addEventListener('click', () => {
     if (calPage > 0) {
       calPage--;
@@ -1539,7 +1582,7 @@ export function createCyclePlanner(
     }
   });
   mountEl.querySelector('#cp-cal-next')?.addEventListener('click', () => {
-    if (calPage < 3) {
+    if (calPage < getMaxCalPages() - 1) {
       calPage++;
       render();
     }
@@ -1718,7 +1761,6 @@ export function createCyclePlanner(
 
   const rotWorkIn = mountEl.querySelector('#cp-rot-work');
   const rotRestIn = mountEl.querySelector('#cp-rot-rest');
-  const rotHolChk = mountEl.querySelector('#cp-rot-skip-hol');
   rotWorkIn?.addEventListener('input', () => {
     state.customSched.workDays = Math.max(1, Math.min(14, Number(rotWorkIn.value) || 1));
     state.customOverrides.clear();
@@ -1726,11 +1768,6 @@ export function createCyclePlanner(
   });
   rotRestIn?.addEventListener('input', () => {
     state.customSched.restDays = Math.max(1, Math.min(14, Number(rotRestIn.value) || 1));
-    state.customOverrides.clear();
-    render();
-  });
-  rotHolChk?.addEventListener('change', () => {
-    state.customSched.skipHolidays = Boolean(rotHolChk.checked);
     state.customOverrides.clear();
     render();
   });
@@ -1805,6 +1842,7 @@ export function createCyclePlanner(
       primaryNew: state.primaryNew,
       primaryOld: state.primaryOld,
       scheduleMode: state.scheduleMode,
+      holidayMode: state.holidayMode,
       customSched: { ...state.customSched, weekdays: [...state.customSched.weekdays] },
       perDayTrips: state.perDayTrips,
       returnNew: state.returnNew,
@@ -1825,6 +1863,11 @@ export function createCyclePlanner(
     state.primaryNew = prefs.primaryNew ?? state.primaryNew;
     state.primaryOld = prefs.primaryOld ?? inferOldFare(state.primaryNew);
     state.scheduleMode = prefs.scheduleMode || 'standard';
+    state.holidayMode = HOLIDAY_MODES.includes(prefs.holidayMode)
+      ? prefs.holidayMode
+      : prefs.customSched && prefs.customSched.skipHolidays === false
+        ? 'none'
+        : 'full';
     if (prefs.customSched) {
       state.customSched = {
         kind: prefs.customSched.kind === 'rotation' ? 'rotation' : 'weekdays',

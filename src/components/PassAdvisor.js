@@ -110,6 +110,7 @@ export function createPassAdvisor(mountEl, { onClose } = {}) {
       windowDays,
       scheduleMode: commute.scheduleMode,
       customSched: activeCustomSched,
+      holidayMode: commute.holidayMode || null,
     });
     const overrides = new Map();
     let leaveLeft = fields.leaveDays;
