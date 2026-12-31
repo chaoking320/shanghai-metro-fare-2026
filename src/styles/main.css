@@ -4486,6 +4486,11 @@ html {
     flex-direction: column;
     gap: 3px;
   }
+  .cl-item-kind {
+    flex: 0 0 auto;
+    width: auto;
+    align-self: flex-start;
+  }
 }
 
 /* 在线留言板表单 */
