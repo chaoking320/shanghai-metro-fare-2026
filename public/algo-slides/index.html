@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>上海地铁 2026 新票价引擎 — 三代算法演进演示稿</title>
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://metro.shanyiai.site/algo-slides/" />
+<style>
+  :root {
+    --bg-void: #060708;
+    --bg-shell: #0b0c0f;
+    --bg-card: #13151a;
+    --bg-elevated: #191c23;
+    --line: rgba(255, 255, 255, 0.085);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f5f2ed;
+    --text-secondary: #a6a6b0;
+    --text-muted: #70707c;
+
+    /* 丹砂印红（朱砂风） */
+    --cinnabar: #c84b31;
+    --cinnabar-bright: #e66144;
+    --cinnabar-bg: rgba(200, 75, 49, 0.16);
+    --cinnabar-bd: rgba(200, 75, 49, 0.56);
+
+    /* 霁蓝 / 缃金 / 绯红 / 翠绿 */
+    --jade: #38bdf8;
+    --jade-bg: rgba(56, 189, 248, 0.12);
+    --jade-bd: rgba(56, 189, 248, 0.42);
+
+    --gold: #d4a359;
+    --gold-bg: rgba(212, 163, 89, 0.14);
+    --gold-bd: rgba(212, 163, 89, 0.45);
+
+    --chop: #fb7185;
+    --chop-bg: rgba(251, 113, 133, 0.13);
+    --chop-bd: rgba(251, 113, 133, 0.45);
+
+    --emerald: #34d399;
+    --emerald-bg: rgba(52, 211, 153, 0.12);
+    --emerald-bd: rgba(52, 211, 153, 0.42);
+
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 背景微弱纹理与顶线 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(200, 75, 49, 0.11), transparent 55%),
+      radial-gradient(ellipse 65% 45% at 88% 110%, rgba(56, 189, 248, 0.08), transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 顶部极简导航条 */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 50px;
+    padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: rgba(6, 7, 8, 0.78);
+    backdrop-filter: blur(12px);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-secondary); letter-spacing: 0.02em;
+  }
+  .seal {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 2px 8px; border-radius: 5px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    background: linear-gradient(145deg, #d1492f 0%, #9b2c18 100%);
+    color: #fff8f5;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .pill-btn {
+    height: 28px; padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-secondary);
+    font-size: 12px; cursor: pointer;
+    transition: all .15s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill-btn:hover { color: var(--text-primary); border-color: var(--cinnabar-bd); background: var(--cinnabar-bg); }
+  .pill-btn.active { color: #ffd8cf; border-color: var(--cinnabar); background: var(--cinnabar-bg); }
+
+  /* 进度细线 */
+  .progress-rail {
+    position: fixed; top: 50px; left: 0; right: 0; height: 2px;
+    background: rgba(255,255,255,0.05); z-index: 21;
+  }
+  .progress-fill {
+    height: 100%; width: 14.28%;
+    background: linear-gradient(90deg, var(--cinnabar), var(--gold), var(--jade));
+    transition: width .35s cubic-bezier(.22,1,.36,1);
+  }
+
+  /* 幻灯片舞台 */
+  .stage {
+    position: fixed; top: 52px; bottom: 56px; left: 0; right: 0;
+    z-index: 5;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 26px 42px 18px;
+    display: flex; flex-direction: column;
+    opacity: 0; transform: translateX(36px) scale(0.99);
+    pointer-events: none;
+    transition: opacity .35s ease, transform .38s cubic-bezier(.22,1,.36,1);
+    overflow-y: auto;
+  }
+  .slide.prev { transform: translateX(-36px) scale(0.99); }
+  .slide.active {
+    opacity: 1; transform: translateX(0) scale(1);
+    pointer-events: auto;
+  }
+  .slide-inner {
+    width: 100%; max-width: 1260px; margin: 0 auto;
+    height: 100%; display: flex; flex-direction: column; justify-content: center;
+  }
+
+  /* 通用标题 */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--cinnabar-bright); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .kicker.jade { color: var(--jade); }
+  .kicker.gold { color: var(--gold); }
+  .kicker.emerald { color: var(--emerald); }
+  .slide-title {
+    font-size: clamp(24px, 2.7vw, 36px);
+    font-weight: 700; line-height: 1.22;
+    letter-spacing: -0.01em; margin-bottom: 8px;
+  }
+  .slide-sub {
+    font-size: 14.5px; color: var(--text-secondary); line-height: 1.55;
+    margin-bottom: 20px; max-width: 900px;
+  }
+  .slide-sub code, .inline-code {
+    font-family: var(--mono); font-size: 0.9em;
+    color: var(--gold); background: rgba(212, 163, 89, 0.12);
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  /* 卡片与栅格 */
+  .grid-2 {
+    display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; align-items: stretch;
+  }
+  .grid-2-eq {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch;
+  }
+  .grid-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card.accent::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cinnabar), var(--gold));
+  }
+  .card.jade::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--jade), #818cf8);
+  }
+  .card.emerald::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--emerald), var(--jade));
+  }
+  .card h3 {
+    font-size: 15px; font-weight: 700; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* 图片容器 */
+  .media-box {
+    background: #0d0f13;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .media-box img {
+    width: 100%; height: 100%; max-height: 410px;
+    object-fit: contain; background: #faf7f2;
+    cursor: zoom-in; display: block;
+  }
+  .media-box.dark-img img { background: #101216; }
+  .media-cap {
+    padding: 9px 14px;
+    font-size: 12px; color: var(--text-secondary);
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg-shell);
+  }
+
+  /* 封面页 */
+  .hero-title {
+    font-size: clamp(32px, 4.2vw, 54px);
+    font-weight: 800; line-height: 1.16; letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .hero-title span {
+    background: linear-gradient(120deg, #ff997a 0%, var(--cinnabar-bright) 45%, var(--gold) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .evo-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: transform .2s, border-color .2s, background .2s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .evo-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--cinnabar-bd);
+    background: var(--bg-elevated);
+  }
+  .evo-ver {
+    display: inline-flex; align-self: flex-start;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; font-family: var(--mono);
+  }
+  .v1 { background: var(--jade-bg); color: var(--jade); border: 1px solid var(--jade-bd); }
+  .v2 { background: var(--gold-bg); color: var(--gold); border: 1px solid var(--gold-bd); }
+  .v3 { background: var(--cinnabar-bg); color: #ffb9aa; border: 1px solid var(--cinnabar-bd); }
+  .evo-card h3 { font-size: 17px; }
+  .evo-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+  .evo-meta {
+    margin-top: auto; padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px; color: var(--text-muted);
+    display: flex; justify-content: space-between;
+  }
+  .stat-strip {
+    display: flex; flex-wrap: wrap; gap: 28px;
+    margin-top: 26px; padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .stat-item strong { display: block; font-size: 24px; font-family: var(--mono); color: var(--text-primary); }
+  .stat-item span { font-size: 12px; color: var(--text-muted); }
+
+  /* 步骤列表 */
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-row {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+  }
+  .step-num {
+    flex: 0 0 24px; height: 24px; border-radius: 50%;
+    background: var(--cinnabar-bg); border: 1px solid var(--cinnabar-bd);
+    color: #ffd8cf; font-size: 12px; font-weight: 700; font-family: var(--mono);
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .step-num.jade { background: var(--jade-bg); border-color: var(--jade-bd); color: var(--jade); }
+  .step-num.gold { background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold); }
+  .step-row strong { font-size: 13.5px; display: block; margin-bottom: 2px; }
+  .step-row p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* 交互小控件 */
+  .mini-ctrl {
+    margin-top: 12px; padding: 12px 14px;
+    background: var(--bg-shell); border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .mini-ctrl label {
+    display: flex; justify-content: space-between;
+    font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px;
+  }
+  input[type="range"] {
+    width: 100%; accent-color: var(--cinnabar); cursor: pointer;
+  }
+  .chip {
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-elevated); color: var(--text-secondary);
+    font-size: 12px; cursor: pointer; transition: all .15s;
+  }
+  .chip:hover { color: var(--text-primary); border-color: var(--cinnabar-bd); }
+  .chip.active {
+    background: var(--cinnabar-bg); border-color: var(--cinnabar);
+    color: #ffd8cf; font-weight: 600;
+  }
+
+  /* 指标对比卡 */
+  .metric-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 18px; border-radius: 14px;
+    background: linear-gradient(120deg, rgba(200,75,49,0.14), rgba(212,163,89,0.10));
+    border: 1px solid var(--cinnabar-bd);
+    margin-bottom: 14px;
+  }
+  .metric-big { font-family: var(--mono); font-size: 28px; font-weight: 800; color: var(--text-primary); }
+  .metric-big .arrow { color: var(--gold); margin: 0 8px; }
+  .metric-big .hi { color: var(--emerald); }
+
+  /* 爬虫流水线 */
+  .pipe {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    align-items: stretch; margin-bottom: 18px;
+  }
+  .pipe-node {
+    background: var(--bg-card); border: 1px solid var(--line-strong);
+    border-radius: 14px; padding: 15px 14px;
+    position: relative;
+  }
+  .pipe-node .p-tag {
+    font-size: 11px; font-family: var(--mono); color: var(--gold);
+    margin-bottom: 6px; display: block;
+  }
+  .pipe-node h4 { font-size: 14px; margin-bottom: 6px; }
+  .pipe-node p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .pipe-node:not(:last-child)::after {
+    content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+    color: var(--cinnabar-bright); font-weight: 800; font-size: 15px; z-index: 3;
+  }
+  .prog-track {
+    height: 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    overflow: hidden; margin: 10px 0 6px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cinnabar), var(--gold), var(--emerald));
+    transition: width .35s ease;
+  }
+
+  /* Slide 5 上三角矩阵交互 */
+  .mat-layout {
+    display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start;
+  }
+  table.mat { border-collapse: separate; border-spacing: 5px; }
+  table.mat th {
+    font-size: 11.5px; color: var(--text-secondary); font-weight: 600;
+    padding: 2px 4px; text-align: center;
+  }
+  table.mat th.idx { color: var(--text-muted); font-family: var(--mono); font-size: 10.5px; }
+  table.mat td {
+    width: 60px; height: 48px; border-radius: 9px;
+    text-align: center; vertical-align: middle;
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    border: 1px solid var(--line);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    cursor: pointer; transition: all .15s;
+    user-select: none;
+  }
+  table.mat td.diag {
+    background: rgba(255,255,255,0.02); color: var(--text-muted);
+    cursor: default; border-style: dashed;
+  }
+  table.mat td.lower {
+    background: rgba(255,255,255,0.02); color: var(--text-muted);
+    font-size: 11px;
+  }
+  table.mat td.lower.chop {
+    background: var(--chop-bg); border-color: var(--chop-bd); color: var(--chop);
+  }
+  table.mat td.upper:hover { border-color: var(--cinnabar-bd); color: var(--text-primary); }
+  table.mat td.prev-row {
+    background: var(--jade-bg); border-color: var(--jade-bd); color: var(--jade);
+  }
+  table.mat td.same-before {
+    background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold);
+  }
+  table.mat td.target {
+    background: var(--cinnabar-bg); border-color: var(--cinnabar-bright);
+    color: #fff3ef; box-shadow: 0 0 0 2px rgba(230,97,68,0.28);
+    transform: scale(1.04);
+  }
+
+  .strip {
+    display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
+    padding: 8px 0 4px;
+  }
+  .slot {
+    min-width: 56px; padding: 7px 6px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--bg-elevated);
+    text-align: center; font-family: var(--mono);
+    transition: all .15s;
+  }
+  .slot .s-i { font-size: 10px; color: var(--text-muted); display: block; }
+  .slot .s-v { font-size: 13px; font-weight: 700; }
+  .slot .s-k { font-size: 9.5px; color: var(--text-muted); display: block; margin-top: 2px; }
+  .slot.prev-row { background: var(--jade-bg); border-color: var(--jade-bd); color: var(--jade); }
+  .slot.same-before { background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold); }
+  .slot.target { background: var(--cinnabar-bg); border-color: var(--cinnabar-bright); color: #fff3ef; }
+
+  .formula-bar {
+    margin-top: 10px; padding: 11px 15px; border-radius: 10px;
+    background: #0a0b0e; border: 1px solid var(--line-strong);
+    font-family: var(--mono); font-size: 13px; line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .c-jade { color: var(--jade); font-weight: 700; }
+  .c-chop { color: var(--chop); font-weight: 700; }
+  .c-gold { color: var(--gold); font-weight: 700; }
+  .c-red { color: var(--cinnabar-bright); font-weight: 700; }
+  .c-em { color: var(--emerald); font-weight: 700; }
+
+  /* 三层兜底模拟器 */
+  .tier-card {
+    padding: 13px 15px; border-radius: 12px;
+    background: var(--bg-elevated); border: 1px solid var(--line);
+    transition: all .22s;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .tier-card.active {
+    border-color: var(--emerald-bd); background: var(--emerald-bg);
+    box-shadow: 0 0 0 1px rgba(52,211,153,0.22);
+  }
+  .tier-card.miss { opacity: 0.45; }
+  .tier-badge {
+    font-size: 11px; font-family: var(--mono); font-weight: 700;
+    padding: 3px 8px; border-radius: 6px;
+    background: rgba(255,255,255,0.06); color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .tier-card.active .tier-badge { background: var(--emerald); color: #052e1e; }
+
+  /* 对比表 */
+  table.cmp {
+    width: 100%; border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden;
+  }
+  table.cmp th, table.cmp td {
+    padding: 13px 16px; text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  table.cmp th {
+    background: var(--bg-elevated); color: var(--text-secondary);
+    font-weight: 600; font-size: 12.5px;
+  }
+  table.cmp tr:last-child td { border-bottom: none; }
+  table.cmp td:first-child { color: var(--text-muted); font-weight: 600; width: 130px; }
+
+  /* 提词条（默认隐藏，按 N 展开） */
+  .speaker-notes {
+    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+    width: min(920px, calc(100% - 48px));
+    padding: 11px 16px; border-radius: 12px;
+    background: rgba(15, 17, 22, 0.94);
+    border: 1px solid var(--gold-bd);
+    color: #efe6d5; font-size: 13px; line-height: 1.55;
+    backdrop-filter: blur(10px);
+    z-index: 30;
+    display: none;
+  }
+  .speaker-notes.show { display: block; }
+  .speaker-notes strong { color: var(--gold); margin-right: 6px; }
+
+  /* 底部控制栏 */
+  .bottombar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+    padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--line);
+    background: rgba(6, 7, 8, 0.85);
+    backdrop-filter: blur(12px);
+    z-index: 20;
+  }
+  .dots { display: flex; align-items: center; gap: 8px; }
+  .dot-btn {
+    height: 8px; width: 8px; border-radius: 999px;
+    border: none; background: rgba(255,255,255,0.22);
+    cursor: pointer; transition: all .2s;
+  }
+  .dot-btn.active { width: 26px; background: var(--cinnabar-bright); }
+  .nav-btns { display: flex; align-items: center; gap: 8px; }
+  .hint-keys { font-size: 11.5px; color: var(--text-muted); font-family: var(--mono); }
+
+  /* 灯箱放大 */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+    display: none; align-items: center; justify-content: center;
+    padding: 28px; z-index: 100; cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 96%; max-height: 94%; border-radius: 10px; background: #faf7f2; }
+
+  @media (max-width: 980px) {
+    .grid-2, .grid-2-eq, .grid-3, .pipe, .mat-layout { grid-template-columns: 1fr; }
+    .pipe-node::after { display: none; }
+    .slide { padding: 18px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="seal">善意</span>
+    <span>上海地铁 2026 新票价引擎 · 三代算法演进</span>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btn-notes" title="切换提词备注 (N)">提词备注 [N]</button>
+    <button class="pill-btn" id="btn-full" title="切换全屏 (F)">全屏 [F]</button>
+  </div>
+</header>
+<div class="progress-rail"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage" id="stage">
+
+  <!-- Slide 1: 封面与三代总览 -->
+  <section class="slide active" data-note="开场：今天用这 7 页把三代票价算法的底层逻辑完整串一遍。点击下面任意卡片可以直接跳转。">
+    <div class="slide-inner">
+      <div class="kicker">Open-Source Deep Dive · MIT License</div>
+      <h1 class="hero-title">从「猜票价」到 <span>87KB 离线矩阵</span></h1>
+      <p class="slide-sub">
+        2026 年 12 月 1 日上海地铁票价调整。二十天里，这个纯前端工具的底层票价引擎经历了三次迭代。点击下面任意卡片可直接跳转对应讲解页。
+      </p>
+      <div class="grid-3">
+        <div class="evo-card" data-goto="1">
+          <span class="evo-ver v1">GEN 1 · v1.0</span>
+          <h3>球面大圆距离 × 1.03</h3>
+          <p>从高德开放地铁接口拉取 418 座车站经纬度，用 Haversine 公式算地表弧长，再乘经验曲率系数快速上线。</p>
+          <div class="evo-meta"><span>2026-11-30</span><span>进入讲解 →</span></div>
+        </div>
+        <div class="evo-card" data-goto="2">
+          <span class="evo-ver v2">GEN 2 · v2.8</span>
+          <h3>部分实轨里程 ＋ 30 轮闭环校准</h3>
+          <p>补入维基百科部分实测轨道里程，跑 30 轮「Dijkstra ↔ 档位区间误差投影修正」，把误差压进官方区间。</p>
+          <div class="evo-meta"><span>难例 32.78% → 83.82%</span><span>进入讲解 →</span></div>
+        </div>
+        <div class="evo-card" data-goto="3">
+          <span class="evo-ver v3">GEN 3 · v3.0</span>
+          <h3>低频爬虫 ＋ 上三角二进制矩阵</h3>
+          <p>低频核对申通官方票价接口，压缩成 87,153 字节 Uint8Array，配合三层兜底引擎，前端纯离线秒查。</p>
+          <div class="evo-meta"><span>87,153 Bytes</span><span>进入讲解 →</span></div>
+        </div>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-item"><strong>418</strong><span>收录车站</span></div>
+        <div class="stat-item"><strong>87,153 B</strong><span>全网无向票价矩阵</span></div>
+        <div class="stat-item"><strong>8,274</strong><span>已内置官方核准对数</span></div>
+        <div class="stat-item"><strong>MIT</strong><span>代码开源协议</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: 第一代 v1.0 -->
+  <section class="slide" data-note="第一代讲清两点：1）经纬度来自高德开放地铁接口；2）地球是圆的，所以先用 Haversine 算地表弧长，再乘 1.03 补偿地下弯道。可拖动右下角系数滑杆演示偏差变化。">
+    <div class="slide-inner">
+      <div class="kicker jade">Generation 1 · v1.0 · 2026-11-30</div>
+      <h2 class="slide-title">高德经纬度 ＋ Haversine 球面大圆距离 × 1.03</h2>
+      <p class="slide-sub">
+        调价前夜时间太紧，手上没有全网官方两两票价表。第一版的目标很简单：先让 418 座车站把路线和票价跑起来。
+      </p>
+      <div class="grid-2">
+        <div class="media-box">
+          <img src="assets/haversine-curvature.png" alt="Haversine 球面距离与 1.03 曲率系数手绘图" data-zoom="1" />
+          <div class="media-cap">
+            <span>手绘示意：地表球面最短弧长 vs 地下实际绕行轨距</span>
+            <span>点击图片可放大</span>
+          </div>
+        </div>
+        <div class="card jade" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3>核心计算三步走</h3>
+            <div class="step-list">
+              <div class="step-row">
+                <span class="step-num jade">1</span>
+                <div>
+                  <strong>拉取 418 站坐标</strong>
+                  <p><code>scripts/build_data.py</code> 请求高德开放地铁接口，解析站点拓扑与经纬度。</p>
+                </div>
+              </div>
+              <div class="step-row">
+                <span class="step-num jade">2</span>
+                <div>
+                  <strong>算球面大圆弧长（Haversine）</strong>
+                  <p>地球是球体，不能直接拿平面勾股定理算。Haversine 算出沿地表绷紧的最短弧长。</p>
+                </div>
+              </div>
+              <div class="step-row">
+                <span class="step-num jade">3</span>
+                <div>
+                  <strong>统一乘以 <code>DIST_FACTOR = 1.03</code></strong>
+                  <p>地铁在地下要绕大楼、过黄浦江，按经验多加 3%，再用 Dijkstra 求最短路套阶梯票价。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mini-ctrl">
+            <label>
+              <span>拖动感受经验系数（示例：直线 12.0 km）</span>
+              <span class="c-jade" id="v1-factor-txt">× 1.03 → 12.36 km</span>
+            </label>
+            <input type="range" id="v1-factor" min="1.00" max="1.15" step="0.01" value="1.03" />
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;" id="v1-note">
+              市中心短途偏差不大，但遇到郊区大弯道或跨江绕行，统一 ×1.03 容易低估 1～2 公里，正好卡在涨 1 块钱的临界点上。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: 第二代 v2.8 -->
+  <section class="slide" data-note="务必讲透三点：1）第二代就一个版本 v2.8，Iter 是 for 循环跑的第几轮，不是版本号；2）Wiki 数据在 Iter 0 之前就导入了（472/495 条区间，95.4%），不是 Iter 8 才加；3）程序用 241 对官方实测 OD 票价样本自动算差值、微调边权，并不是人工猜。">
+    <div class="slide-inner">
+      <div class="kicker gold">Generation 2 · v2.8 · 2026-12-13</div>
+      <h2 class="slide-title">Wiki 实轨底子（472/495 段）＋ 30 轮自动误差投影</h2>
+      <p class="slide-sub">
+        第二代只有一个版本（<code>v2.8</code>）。它先在 <code>Iter 0</code> 之前导入维基百科实测站间距当底子，再用 <code>241</code> 对官方实测票价样本自动跑 <code>30</code> 轮循环（<code>Iter</code> = 第几轮，不是版本号）。
+      </p>
+      <div class="grid-2">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;">
+              <button class="chip active" id="tab-v2-gif">实测动图 (GIF)</button>
+              <button class="chip" id="tab-v2-sim">交互 Iter 步进</button>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);" id="v2-iter-label">同一算法的第 0→1→4→8→30 轮快照</span>
+          </div>
+
+          <div id="v2-gif-panel" class="media-box">
+            <img src="assets/dijkstra-calibration.gif" alt="Dijkstra 闭环校准动图" data-zoom="1" style="max-height:335px;" />
+            <div class="media-cap"><span>真实校准过程动图（Iter = 循环轮次）</span><span>点击可放大</span></div>
+          </div>
+
+          <div id="v2-sim-panel" style="display:none;">
+            <svg id="iter-svg" viewBox="0 0 560 250" style="width:100%;height:260px;background:#0c0e12;border:1px solid var(--line);border-radius:12px;">
+              <!-- 官方票价档位区间带 -->
+              <rect x="60" y="95" width="460" height="58" rx="6" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.45)" stroke-dasharray="6 4"/>
+              <text x="68" y="112" fill="#34d399" font-size="11" font-family="monospace">官方目标档位区间（例如 12–16 km = ¥6）</text>
+              <line x1="60" y1="124" x2="520" y2="124" stroke="rgba(255,255,255,0.12)"/>
+              <text x="14" y="64" fill="#fb7185" font-size="11">偏高</text>
+              <text x="14" y="128" fill="#34d399" font-size="11">命中</text>
+              <text x="14" y="192" fill="#fb7185" font-size="11">偏低</text>
+              <g id="iter-dots"></g>
+            </svg>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">
+              <button class="chip active" data-iter="0">Iter 0</button>
+              <button class="chip" data-iter="1">Iter 1</button>
+              <button class="chip" data-iter="4">Iter 4</button>
+              <button class="chip" data-iter="8">Iter 8</button>
+              <button class="chip" data-iter="30">Iter 30</button>
+              <button class="pill-btn" id="btn-play-iter" style="margin-left:auto;">▶ 自动播放</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:8px;" id="iter-explain">
+              Iter 0（初始态）：已导入 Wiki 实轨底子，但未开始循环微调。
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="metric-banner">
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:3px;">241 对官方样本 · 70/30 盲测准确率（seed 42）</div>
+              <div class="metric-big">32.78%<span class="arrow">→</span><span class="hi">83.82%</span></div>
+            </div>
+            <span class="seal" style="background:linear-gradient(145deg,#059669,#047857);">+51.04%</span>
+          </div>
+
+          <div class="step-list">
+            <div class="step-row">
+              <span class="step-num gold">0</span>
+              <div>
+                <strong>第 0 轮前已导入：472 / 495 条区间（95.4%）</strong>
+                <p>来自 19 条线 Wiki 缓存 ＋ 3 条手动补齐的新延伸段（拒绝 8 条异常值）。其余 <code>23</code> 条区间仍用估算。</p>
+              </div>
+            </div>
+            <div class="step-row">
+              <span class="step-num gold">1</span>
+              <div>
+                <strong>每轮自动算差值（Dijkstra ↔ 官方票价区间）</strong>
+                <p>拿 <code>241</code> 对已知官方票价当答案：Dijkstra 算出当前里程，若超出合法档位区间，就把误差按比例摊回各段。</p>
+              </div>
+            </div>
+            <div class="step-row">
+              <span class="step-num gold">2</span>
+              <div>
+                <strong>为什么会有差异？＋ 四道护栏防改坏</strong>
+                <p>大站中心点、换乘通道及官方核定里程口径差异，会让纯 Wiki 仍有偏差。循环用 <code>lr = 0.25×0.90^it</code> · 锚点正则 <code>0.08</code> · 单边硬限幅 <code>±8%</code> · 下限 <code>0.35 km</code> 稳住边权。</p>
+              </div>
+            </div>
+            <div class="step-row">
+              <span class="step-num jade">★</span>
+              <div>
+                <strong>顺带升级：少换乘备选路线</strong>
+                <p>状态空间 Dijkstra 按 <code>(站点, 线路)</code> 建模，换乘独立计罚，计价仍严格按全网最短里程。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: 第三代 v3.0 (上) 低频爬虫与数据管道 -->
+  <section class="slide" data-note="这一页快速交代数据怎么来：低频、礼貌、断点续传、不压官方接口；同时坦诚当前快照是 8,274 / 87,153（9.49%），未采集到的位填 0 自动回退估算。">
+    <div class="slide-inner">
+      <div class="kicker">Generation 3 · v3.0 · Data Pipeline</div>
+      <h2 class="slide-title">低频官方票价爬虫 ＋ 二进制打包流水线</h2>
+      <p class="slide-sub">
+        算法估算终究比不上官方实测。<code>v3.0</code> 用一套限速、退避、断点续传的低频脚本，慢慢向申通地铁官方接口核对真实票价。
+      </p>
+
+      <div class="pipe">
+        <div class="pipe-node">
+          <span class="p-tag">SOURCE</span>
+          <h4>申通官方票价接口</h4>
+          <p><code>m.shmetro.com</code> 公开行程查询接口，逐对获取官方真实票价（3～15 元整数）。</p>
+        </div>
+        <div class="pipe-node">
+          <span class="p-tag">CRAWLER</span>
+          <h4>crawl_official_fares.py</h4>
+          <p><code>1.5s</code> 抖动限速 · <code>5s</code> 指数退避 · <code>JSONL</code> 实时落盘断点续传 · 站名别名与浦江线编码修正。</p>
+        </div>
+        <div class="pipe-node">
+          <span class="p-tag">PACKER</span>
+          <h4>pack_fare_matrix.py</h4>
+          <p>按无向站对去重，压缩写入一维 <code>Uint8Array</code>，<code>0</code> 表示暂未采集到官方值。</p>
+        </div>
+        <div class="pipe-node" style="border-color:var(--cinnabar-bd);">
+          <span class="p-tag" style="color:var(--cinnabar-bright);">OUTPUT</span>
+          <h4>fare-matrix.bin</h4>
+          <p>固定 <code>87,153</code> 字节。后续数据补齐后，前端只需替换这一个二进制文件即可无感升级。</p>
+        </div>
+      </div>
+
+      <div class="grid-2-eq">
+        <div class="card accent">
+          <h3>v3.0 发布内置矩阵进度快照</h3>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <strong style="font-family:var(--mono);font-size:28px;">8,274 <span style="font-size:15px;color:var(--text-muted);">/ 87,153 对</span></strong>
+            <span class="c-gold" style="font-family:var(--mono);font-size:18px;font-weight:700;">9.49%</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:9.49%;"></div></div>
+          <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.55;margin-top:8px;">
+            采用低频礼貌采集策略，不给官方接口制造压力。未采集到的站对在矩阵里存为 <code>0</code>，前端查询时自动无缝回退到 <code>v2.8</code> 校准估算。
+          </p>
+        </div>
+        <div class="card jade">
+          <h3>为什么存纯票价二进制，而不存路线 JSON？</h3>
+          <div class="step-list" style="margin-top:6px;">
+            <div class="step-row">
+              <span class="step-num jade">1</span>
+              <div><strong>体积差距悬殊</strong><p>本方案只存 1 字节/对票价，全网仅 <code>87,153 B</code>，比一张手机截图还小。</p></div>
+            </div>
+            <div class="step-row">
+              <span class="step-num jade">2</span>
+              <div><strong>零解析开销 · O(1) 秒查</strong><p>浏览器 <code>fetch()</code> 后直接转 <code>Uint8Array</code>，无需 JSON 反序列化。</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: 第三代 v3.0 (中) 交互式上三角矩阵公式拆解 -->
+  <section class="slide" data-note="全片最核心交互页！点击矩阵里的「陆家嘴 → 张江高科」「世纪大道 → 张江高科」甚至反向「张江 → 人广」，让观众亲眼看到公式每一项怎么对应颜色格子；再拖动底下的全网滑杆演示 418 → 87,153 字节。">
+    <div class="slide-inner">
+      <div class="kicker">Generation 3 · v3.0 · Core Math</div>
+      <h2 class="slide-title">交互拆解：为什么 418 站只需 87,153 字节？</h2>
+      <p class="slide-sub">
+        行和列各是 <code>N</code> 座站。站到自己不用存（划掉对角线），A→B 与 B→A 票价相同（划掉左下角），只保留右上三角。直接点击下面任意格子看公式实时计算：
+      </p>
+
+      <div class="card accent" style="padding:18px 20px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;" id="mat-presets">
+          <button class="chip" data-i="0" data-j="2">人广 #0 → 陆嘴 #2</button>
+          <button class="chip" data-i="0" data-j="3">人广 #0 → 世纪 #3</button>
+          <button class="chip" data-i="0" data-j="4">人广 #0 → 张江 #4</button>
+          <button class="chip active" data-i="2" data-j="4">陆嘴 #2 → 张江 #4</button>
+          <button class="chip" data-i="4" data-j="0">反向：张江 #4 → 人广 #0</button>
+          <span id="swap-tip" style="margin-left:auto;font-size:12px;color:var(--gold);"></span>
+        </div>
+
+        <div class="mat-layout">
+          <div>
+            <table class="mat" id="mat-table"></table>
+          </div>
+          <div style="min-width:0;">
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:6px;">展开成一维 <code>Uint8Array</code>（下标从 0 开始，共 <code>5×4÷2 = 10</code> 格）：</div>
+            <div class="strip" id="mat-strip"></div>
+            <div class="formula-bar" id="mat-formula"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--text-secondary);margin-top:10px;">
+              <span><span class="c-chop">■ 绯 ×</span> 被砍掉多算的 <code>i(i+1)/2</code></span>
+              <span><span class="c-jade">■ 霁蓝</span> 前面行保留的格</span>
+              <span><span class="c-gold">■ 缃金</span> 本行目标前的 <code>j-i-1</code></span>
+              <span><span class="c-red">■ 丹砂</span> 最终命中 <code>idx</code></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-ctrl" style="margin-top:12px;">
+        <label>
+          <span>放大到全网真实规模 <code>N × (N - 1) ÷ 2</code>（拖动 <code>N</code> 从 5 到 418）</span>
+          <span class="c-em" id="n-scale-txt">N = 418 → 87,153 字节 (85.1 KB)</span>
+        </label>
+        <input type="range" id="n-scale" min="5" max="418" value="418" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6: 第三代 v3.0 (下) 三层兜底架构 -->
+  <section class="slide" data-note="点左边三个按钮切换不同查询场景，右边架构图配合讲解。核心一句话：查得到官方就用官方，查不到就无缝回退校准估算，全程纯前端离线。">
+    <div class="slide-inner">
+      <div class="kicker emerald">Generation 3 · v3.0 · Runtime Architecture</div>
+      <h2 class="slide-title">三层兜底查价引擎 ＋ 纯前端离线架构</h2>
+      <p class="slide-sub">
+        用户每点一次「查票价」，前端按固定优先级依次走过三层。点一下左侧模拟按钮，看看不同情况分别落在哪一层：
+      </p>
+      <div class="grid-2">
+        <div class="card emerald" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" id="tier-btns">
+              <button class="chip active" data-tier="1">场景 A：人工核准边界站</button>
+              <button class="chip" data-tier="2">场景 B：矩阵已收录 (≠0)</button>
+              <button class="chip" data-tier="3">场景 C：矩阵暂缺 (=0)</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="tier-card active" id="tier-1">
+                <div>
+                  <strong style="font-size:14px;">L1 · verified_overrides.json</strong>
+                  <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">群友与网友实测核准的边界站覆盖池，最高优先级直接返回。</p>
+                </div>
+                <span class="tier-badge">命中返回</span>
+              </div>
+              <div class="tier-card miss" id="tier-2">
+                <div>
+                  <strong style="font-size:14px;">L2 · fare-matrix.bin（87,153 B）</strong>
+                  <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">按上三角公式 O(1) 读取官方核准票价，字节值 ≠ 0 即刻返回。</p>
+                </div>
+                <span class="tier-badge">跳过</span>
+              </div>
+              <div class="tier-card miss" id="tier-3">
+                <div>
+                  <strong style="font-size:14px;">L3 · calcNewFare()（v2.8 校准估算）</strong>
+                  <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">当矩阵字节为 0 时无缝回退，用实轨＋30 轮校准拓扑估算兜底。</p>
+                </div>
+                <span class="tier-badge">跳过</span>
+              </div>
+            </div>
+          </div>
+          <div class="formula-bar" style="font-size:12.5px;" id="tier-explain">
+            场景 A：例如网友反馈的特殊临界站，直接命中 L1 人工核准池，零等待返回实测官方票价。
+          </div>
+        </div>
+
+        <div class="media-box">
+          <img src="assets/architecture-sketch.png" alt="v3.0 手绘架构设计图" data-zoom="1" />
+          <div class="media-cap"><span>v3.0 整体手绘架构图</span><span>点击图片可放大</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 7: 总结对比与收尾 -->
+  <section class="slide" data-note="收尾前诚实交代两点：1）内置官方矩阵 9.49% 仍在补齐；2）验证集西岑→滴水湖还差 1 块钱。最后慢下来念完结尾那句话。">
+    <div class="slide-inner">
+      <div class="kicker">Summary & Open Source</div>
+      <h2 class="slide-title">三代票价引擎一览</h2>
+      <p class="slide-sub">从调价前夜的一版经验公式，磨到今天可复现、可离线、可协作补数据的开源工程。</p>
+
+      <table class="cmp" style="margin-bottom:18px;">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th><span class="evo-ver v1">v1.0</span></th>
+            <th><span class="evo-ver v2">v2.8</span></th>
+            <th><span class="evo-ver v3">v3.0</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>数据来源</td>
+            <td>高德开放地铁接口（418 站坐标）</td>
+            <td>＋维基部分实轨里程（19 条线＋延伸段）</td>
+            <td>＋申通官方接口低频核对（8,274 对快照）</td>
+          </tr>
+          <tr>
+            <td>核心算法</td>
+            <td>Haversine 球面距离 × 1.03</td>
+            <td>Dijkstra ↔ 30 轮档位区间闭环校准</td>
+            <td>87,153 B 上三角矩阵 ＋ 三层兜底</td>
+          </tr>
+          <tr>
+            <td>精度表现</td>
+            <td>难例样本准确率约 32.78%</td>
+            <td>难例准确率跃升至 <span class="c-em">83.82%</span></td>
+            <td>已采集官方对 100% 精确，其余回退 v2.8</td>
+          </tr>
+          <tr>
+            <td>运行与开源</td>
+            <td>纯前端运行</td>
+            <td>纯前端 ＋ 少换乘备选路线</td>
+            <td>纯前端离线 · 代码 MIT（数据单独声明）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2-eq">
+        <div class="card">
+          <h3>坦诚已知边界</h3>
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;">
+            目前矩阵内置 <code class="inline-code">8,274 / 87,153</code>（9.49%），低频脚本仍在补齐。已知验证集里像「西岑 → 滴水湖」，当前估算为 <code class="inline-code">¥15</code>（预期 <code class="inline-code">¥16</code>），仍差 1 元。欢迎在 GitHub 提 PR 或留言板一起核对。
+          </p>
+        </div>
+        <div class="card accent" style="display:flex;flex-direction:column;justify-content:center;">
+          <p style="font-size:13.5px;color:#f5ede3;line-height:1.75;">
+            「从 2022 年春天那篇《重生》，到今年冬天地铁新票价刚落地的这二十天——我还是用了同样的方式，用代码帮大家少一点迷茫、多一点踏实。很多年以后，希望能有人记得，曾有一个普通人，给大家提供过一点方便。」
+          </p>
+          <div style="margin-top:10px;font-size:12px;color:var(--gold);font-family:var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span>github.com/chaoking320/shanghai-metro-fare-2026</span>
+            <span>永远对世界保持好奇</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="speaker-notes" id="speaker-notes"></div>
+
+<footer class="bottombar">
+  <div class="hint-keys">← / → / Space 翻页 · F 全屏 · N 提词</div>
+  <div class="dots" id="dots"></div>
+  <div class="nav-btns">
+    <span style="font-family:var(--mono);font-size:12.5px;color:var(--text-secondary);margin-right:8px;" id="page-num">01 / 07</span>
+    <button class="pill-btn" id="btn-prev">← 上一页</button>
+    <button class="pill-btn" id="btn-next">下一页 →</button>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt="放大预览" /></div>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const progressFill = document.getElementById('progress-fill');
+  const pageNum = document.getElementById('page-num');
+  const notesEl = document.getElementById('speaker-notes');
+  const btnNotes = document.getElementById('btn-notes');
+  const btnFull = document.getElementById('btn-full');
+  let cur = 0;
+
+  // 初始化底部分页点
+  slides.forEach((_, idx) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+    b.title = `跳到第 ${idx + 1} 页`;
+    b.addEventListener('click', () => go(idx));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.querySelectorAll('.dot-btn'));
+
+  function go(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    cur = idx;
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === cur) s.classList.add('active');
+      else if (i < cur) s.classList.add('prev');
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+    progressFill.style.width = `${((cur + 1) / slides.length) * 100}%`;
+    pageNum.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    notesEl.innerHTML = `<strong>提词</strong>${slides[cur].dataset.note || ''}`;
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => go(cur - 1));
+  document.getElementById('btn-next').addEventListener('click', () => go(cur + 1));
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', () => go(Number(el.dataset.goto)));
+  });
+
+  btnNotes.addEventListener('click', () => {
+    notesEl.classList.toggle('show');
+    btnNotes.classList.toggle('active');
+  });
+
+  btnFull.addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault(); go(cur + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); go(cur - 1);
+    } else if (e.key.toLowerCase() === 'n') {
+      notesEl.classList.toggle('show'); btnNotes.classList.toggle('active');
+    } else if (e.key.toLowerCase() === 'f') {
+      btnFull.click();
+    } else if (e.key >= '1' && e.key <= String(slides.length)) {
+      go(Number(e.key) - 1);
+    }
+  });
+
+  // 图片灯箱放大
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  document.querySelectorAll('img[data-zoom]').forEach(img => {
+    img.addEventListener('click', () => {
+      lightboxImg.src = img.src;
+      lightbox.classList.add('show');
+    });
+  });
+  lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+
+  // Slide 2: v1.0 曲率系数交互
+  const v1Factor = document.getElementById('v1-factor');
+  const v1Txt = document.getElementById('v1-factor-txt');
+  const v1Note = document.getElementById('v1-note');
+  v1Factor.addEventListener('input', () => {
+    const k = Number(v1Factor.value);
+    const d = (12.0 * k).toFixed(2);
+    v1Txt.textContent = `× ${k.toFixed(2)} → ${d} km`;
+    if (k < 1.02) v1Note.textContent = '系数太小：接近纯地表弧长，忽略了地铁绕楼和过江的弯曲，整体容易少算票价。';
+    else if (k <= 1.05) v1Note.textContent = 'v1.0 默认取 1.03：市中心短途够用，但郊区大弯道或跨江线仍容易差 1～2 公里。';
+    else v1Note.textContent = '系数拉大：能帮郊区大弯道纠偏，但市中心本来笔直的区间又会被算贵 1 块钱。';
+  });
+
+  // Slide 3: v2.8 GIF 与交互 Iter 步进切换
+  const tabGif = document.getElementById('tab-v2-gif');
+  const tabSim = document.getElementById('tab-v2-sim');
+  const gifPanel = document.getElementById('v2-gif-panel');
+  const simPanel = document.getElementById('v2-sim-panel');
+  tabGif.addEventListener('click', () => {
+    tabGif.classList.add('active'); tabSim.classList.remove('active');
+    gifPanel.style.display = 'flex'; simPanel.style.display = 'none';
+  });
+  tabSim.addEventListener('click', () => {
+    tabSim.classList.add('active'); tabGif.classList.remove('active');
+    gifPanel.style.display = 'none'; simPanel.style.display = 'block';
+  });
+
+  const iterStates = {
+    0:  { ys: [42, 58, 198, 206, 70, 180, 128, 64, 194, 120], txt: 'Iter 0（初始态）：多条样本因弯道估算偏差掉在官方档位区间外。' },
+    1:  { ys: [62, 74, 178, 184, 82, 166, 126, 78, 174, 122], txt: 'Iter 1：Dijkstra 算出误差方向后，第 1 轮把离群点往区间内拉回一小步。' },
+    4:  { ys: [84, 92, 158, 162, 98, 150, 125, 90, 156, 123], txt: 'Iter 4：学习率逐渐衰减，大部分站点开始贴近绿色官方区间边缘。' },
+    8:  { ys: [98, 104, 146, 148, 108, 142, 124, 101, 144, 124], txt: 'Iter 8：超过半数样本已经收敛进官方档位，硬限幅防止单边被拉变形。' },
+    30: { ys: [108, 114, 134, 136, 116, 132, 124, 112, 130, 124], txt: 'Iter 30（终态）：收敛完成！盲测难例准确率从 32.78% 提升到 83.82%。' },
+  };
+  const xs = [85, 130, 175, 220, 265, 310, 355, 400, 445, 490];
+  const dotsG = document.getElementById('iter-dots');
+  const iterExplain = document.getElementById('iter-explain');
+  const iterBtns = Array.from(document.querySelectorAll('[data-iter]'));
+  const iterKeys = [0, 1, 4, 8, 30];
+  let playTimer = null;
+
+  xs.forEach((x, idx) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x);
+    c.setAttribute('cy', iterStates[0].ys[idx]);
+    c.setAttribute('r', '7');
+    c.style.transition = 'cy 0.55s cubic-bezier(.22,1,.36,1), fill 0.4s';
+    dotsG.appendChild(c);
+  });
+  function setIter(k) {
+    iterBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.iter) === k));
+    const st = iterStates[k];
+    Array.from(dotsG.children).forEach((c, idx) => {
+      const y = st.ys[idx];
+      c.setAttribute('cy', y);
+      c.setAttribute('fill', y >= 95 && y <= 153 ? '#34d399' : '#fb7185');
+    });
+    iterExplain.textContent = st.txt;
+  }
+  setIter(0);
+  iterBtns.forEach(b => b.addEventListener('click', () => {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; document.getElementById('btn-play-iter').textContent = '▶ 自动播放'; }
+    setIter(Number(b.dataset.iter));
+  }));
+  document.getElementById('btn-play-iter').addEventListener('click', (e) => {
+    if (playTimer) {
+      clearInterval(playTimer); playTimer = null;
+      e.target.textContent = '▶ 自动播放'; return;
+    }
+    let idx = 0;
+    setIter(iterKeys[idx]);
+    e.target.textContent = '⏸ 暂停';
+    playTimer = setInterval(() => {
+      idx = (idx + 1) % iterKeys.length;
+      setIter(iterKeys[idx]);
+    }, 1100);
+  });
+
+  // Slide 5: 交互式上三角矩阵（真实已核验票价）
+  const STATIONS = [
+    { name: '人民广场', short: '人广' },
+    { name: '南京东路', short: '南东' },
+    { name: '陆家嘴',   short: '陆嘴' },
+    { name: '世纪大道', short: '世纪' },
+    { name: '张江高科', short: '张江' },
+  ];
+  const N = 5;
+  const FARES = [
+    [0, 3, 3, 4, 6],
+    [3, 0, 3, 4, 5],
+    [3, 3, 0, 3, 5],
+    [4, 4, 3, 0, 4],
+    [6, 5, 5, 4, 0],
+  ];
+  let selI = 2, selJ = 4;
+
+  const matTable = document.getElementById('mat-table');
+  const matStrip = document.getElementById('mat-strip');
+  const matFormula = document.getElementById('mat-formula');
+  const swapTip = document.getElementById('swap-tip');
+  const presetBtns = Array.from(document.querySelectorAll('#mat-presets .chip'));
+
+  function getIdx(i, j, n = N) {
+    return i * n - (i * (i + 1)) / 2 + (j - i - 1);
+  }
+
+  function renderMatrix() {
+    let i = selI, j = selJ;
+    if (i > j) {
+      swapTip.textContent = `输入 (${selI}, ${selJ})：自动交换为 (${j}, ${i})`;
+      [i, j] = [j, i];
+    } else {
+      swapTip.textContent = '';
+    }
+    const targetIdx = getIdx(i, j, N);
+    const chopped = (i * (i + 1)) / 2;
+    const prevRows = i * N - chopped;
+    const offset = j - i - 1;
+
+    // 表格
+    let html = '<thead><tr><th></th>';
+    STATIONS.forEach((s, c) => { html += `<th>${s.short}<br><span class="idx">#${c}</span></th>`; });
+    html += '</tr></thead><tbody>';
+    for (let r = 0; r < N; r++) {
+      html += `<tr><th>${STATIONS[r].short} <span class="idx">#${r}</span></th>`;
+      for (let c = 0; c < N; c++) {
+        if (r === c) {
+          html += `<td class="diag">—</td>`;
+        } else if (c < r) {
+          const isChop = r <= i && c < r;
+          html += `<td class="lower${isChop ? ' chop' : ''}" data-r="${r}" data-c="${c}">${isChop ? '×' : ''}</td>`;
+        } else {
+          let cls = 'upper';
+          if (r < i) cls += ' prev-row';
+          else if (r === i && c < j) cls += ' same-before';
+          else if (r === i && c === j) cls += ' target';
+          html += `<td class="${cls}" data-r="${r}" data-c="${c}">¥${FARES[r][c]}</td>`;
+        }
+      }
+      html += '</tr>';
+    }
+    html += '</tbody>';
+    matTable.innerHTML = html;
+
+    matTable.querySelectorAll('td[data-r]').forEach(td => {
+      td.addEventListener('click', () => {
+        selI = Number(td.dataset.r);
+        selJ = Number(td.dataset.c);
+        presetBtns.forEach(b => b.classList.remove('active'));
+        renderMatrix();
+      });
+    });
+
+    // 一维条带
+    let sHtml = '';
+    let pos = 0;
+    for (let r = 0; r < N; r++) {
+      for (let c = r + 1; c < N; c++) {
+        let cls = 'slot';
+        if (r < i) cls += ' prev-row';
+        else if (r === i && c < j) cls += ' same-before';
+        else if (r === i && c === j) cls += ' target';
+        sHtml += `<div class="${cls}"><span class="s-i">[${pos}]</span><span class="s-v">¥${FARES[r][c]}</span><span class="s-k">${r}→${c}</span></div>`;
+        pos++;
+      }
+    }
+    matStrip.innerHTML = sHtml;
+
+    matFormula.innerHTML =
+      `idx = <span class="c-jade">i×n</span> - <span class="c-chop">i(i+1)/2</span> + (<span class="c-gold">j - i - 1</span>)<br>` +
+      `&nbsp;&nbsp;&nbsp;&nbsp;= <span class="c-jade">${i}×${N}</span> - <span class="c-chop">${chopped}</span> + <span class="c-gold">${offset}</span> = ${prevRows} + ${offset} = <span class="c-red">${targetIdx}</span> → ` +
+      `<strong>${STATIONS[i].name} → ${STATIONS[j].name} = ¥${FARES[i][j]}</strong>`;
+  }
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selI = Number(btn.dataset.i);
+      selJ = Number(btn.dataset.j);
+      renderMatrix();
+    });
+  });
+  renderMatrix();
+
+  // 全网规模滑杆
+  const nScale = document.getElementById('n-scale');
+  const nScaleTxt = document.getElementById('n-scale-txt');
+  nScale.addEventListener('input', () => {
+    const n = Number(nScale.value);
+    const pairs = (n * (n - 1)) / 2;
+    const kb = (pairs / 1024).toFixed(1);
+    nScaleTxt.textContent = `N = ${n} → ${pairs.toLocaleString()} 字节 (${kb} KB)`;
+  });
+
+  // Slide 6: 三层兜底模拟器
+  const tierInfo = {
+    1: { msg: '场景 A：例如网友核准的特殊临界站，直接命中 L1 verified_overrides.json，最高优先级返回。', states: ['active', 'miss', 'miss'], badges: ['命中返回', '未触发', '未触发'] },
+    2: { msg: '场景 B：L1 未命中 → O(1) 计算上三角下标读取 fare-matrix.bin，字节值 ≠ 0 直接返回官方票价。', states: ['miss', 'active', 'miss'], badges: ['未命中', '命中返回', '未触发'] },
+    3: { msg: '场景 C：L1 未命中 → L2 矩阵字节为 0（暂未采集）→ 无缝回退到 v2.8 校准估算 calcNewFare()。', states: ['miss', 'miss', 'active'], badges: ['未命中', '值为 0', '估算兜底'] },
+  };
+  const tierBtns = Array.from(document.querySelectorAll('#tier-btns .chip'));
+  const tierExplain = document.getElementById('tier-explain');
+  tierBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = Number(btn.dataset.tier);
+      tierBtns.forEach(b => b.classList.toggle('active', b === btn));
+      const info = tierInfo[t];
+      [1, 2, 3].forEach((n, idx) => {
+        const el = document.getElementById(`tier-${n}`);
+        el.classList.remove('active', 'miss');
+        el.classList.add(info.states[idx]);
+        el.querySelector('.tier-badge').textContent = info.badges[idx];
+      });
+      tierExplain.textContent = info.msg;
+    });
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
