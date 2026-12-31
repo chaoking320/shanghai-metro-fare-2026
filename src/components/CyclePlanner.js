@@ -247,7 +247,7 @@ export function createCyclePlanner(
             <span id="cp-start-clamp-tip" class="cp-clamp-tip" hidden></span>
           </div>
 
-          <div class="cp-ctrl-row">
+          <div class="cp-ctrl-row cp-sched-row">
             <label class="cp-label">通勤规律</label>
             <div class="seg-group" id="cp-sched-switch">
               <button type="button" class="seg-btn ${state.scheduleMode === 'standard' ? 'active' : ''}" data-sched="standard">双休</button>
@@ -255,15 +255,7 @@ export function createCyclePlanner(
               <button type="button" class="seg-btn ${state.scheduleMode === 'singleOff' ? 'active' : ''}" data-sched="singleOff">做六休一</button>
               <button type="button" class="seg-btn ${state.scheduleMode === 'custom' ? 'active' : ''}" data-sched="custom">自定义 ▾</button>
             </div>
-          </div>
-
-          <div class="cp-ctrl-row">
-            <label class="cp-label">节假日</label>
-            <div class="seg-group" id="cp-hol-switch">
-              <button type="button" class="seg-btn ${state.holidayMode === 'full' ? 'active' : ''}" data-hol="full">放假+调休</button>
-              <button type="button" class="seg-btn ${state.holidayMode === 'noAdjust' ? 'active' : ''}" data-hol="noAdjust">不调休</button>
-              <button type="button" class="seg-btn ${state.holidayMode === 'none' ? 'active' : ''}" data-hol="none">不放假</button>
-            </div>
+            <button type="button" class="cp-noadj-chip ${state.holidayMode === 'noAdjust' ? 'active' : ''}" id="cp-noadj-chip" aria-pressed="${state.holidayMode === 'noAdjust'}">不调休</button>
           </div>
 
           <!-- 自定义排班面板（每周3/4天、做一休一、做二休二等全覆盖） -->
@@ -736,9 +728,14 @@ export function createCyclePlanner(
     mountEl.querySelectorAll('#cp-sched-switch .seg-btn').forEach((b) =>
       b.classList.toggle('active', b.dataset.sched === state.scheduleMode)
     );
-    mountEl.querySelectorAll('#cp-hol-switch .seg-btn').forEach((b) =>
-      b.classList.toggle('active', b.dataset.hol === state.holidayMode)
-    );
+    const noAdjChip = mountEl.querySelector('#cp-noadj-chip');
+    if (noAdjChip) {
+      const isRot = state.scheduleMode === 'custom' && state.customSched.kind === 'rotation';
+      const isNoAdj = state.holidayMode === 'noAdjust';
+      noAdjChip.classList.toggle('active', isNoAdj);
+      noAdjChip.setAttribute('aria-pressed', String(isNoAdj));
+      noAdjChip.hidden = isRot;
+    }
     mountEl.querySelectorAll('#cp-extra-fare-group .quick-fare-chip').forEach((b) =>
       b.classList.toggle('active', Number(b.dataset.efare) === state.extraNew)
     );
@@ -1563,17 +1560,13 @@ export function createCyclePlanner(
     });
   });
 
-  mountEl.querySelectorAll('#cp-hol-switch .seg-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.holidayMode = HOLIDAY_MODES.includes(btn.dataset.hol) ? btn.dataset.hol : 'full';
-      state.customSched.skipHolidays = state.holidayMode !== 'none';
-      mountEl.querySelectorAll('#cp-hol-switch .seg-btn').forEach((b) =>
-        b.classList.toggle('active', b.dataset.hol === state.holidayMode)
-      );
-      state.customOverrides.clear();
-      trackEvent('cp_hol_mode_change', state.holidayMode);
-      render();
-    });
+  mountEl.querySelector('#cp-noadj-chip')?.addEventListener('click', () => {
+    state.holidayMode = state.holidayMode === 'noAdjust' ? 'full' : 'noAdjust';
+    state.customSched.skipHolidays = true;
+    state.customOverrides.clear();
+    calPage = 0;
+    trackEvent('cp_hol_mode_change', state.holidayMode);
+    render();
   });
 
   mountEl.querySelector('#cp-cal-prev')?.addEventListener('click', () => {
