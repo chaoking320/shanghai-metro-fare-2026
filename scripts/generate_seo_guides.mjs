@@ -551,6 +551,10 @@ function renderGuideHtml(guide) {
   <meta property="og:title" content="${guide.title}" />
   <meta property="og:description" content="${guide.description}" />
   <meta property="og:url" content="${canonicalUrl}" />
+  <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="${SITE_URL}/og-cover.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -911,6 +915,10 @@ function renderIndexHtml() {
   <meta name="robots" content="index, follow" />
   <meta name="dateUpdate" content="${TODAY}" />
   <link rel="canonical" href="${SITE_URL}/guides/" />
+  <meta property="og:image" content="${SITE_URL}/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:image" content="${SITE_URL}/og-cover.png" />
   <style>
     ${SHARED_CSS}
     .hero {

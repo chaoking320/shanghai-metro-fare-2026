@@ -10,6 +10,7 @@ import {
 import { mergeRuntimeCalendarOverrides } from './core/calendarEngine.js';
 import { CMS_ENABLED, fetchRuntimeConfig, renderRuntimeBanners } from './core/runtimeConfig.js';
 import { initTracker, trackEvent, reportAuditQuery } from './core/tracker.js';
+import { initMemberSync, getMetroMemberState, scheduleMetroCloudPush } from './core/memberSync.js';
 import { createSearchBar } from './components/SearchBar.js';
 import { createCyclePlanner, inferOldFare } from './components/CyclePlanner.js';
 import { createTopoMap } from './components/TopoMap.js';
@@ -30,9 +31,11 @@ function loadPrefs() {
 }
 
 function savePrefs(obj) {
+  const stamped = { ...obj, _updatedAt: Date.now() };
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
   } catch {}
+  scheduleMetroCloudPush(stamped);
 }
 
 function isValidDateStr(s, minStr = '2026-12-01', maxStr = '2027-12-31') {
@@ -1437,6 +1440,7 @@ async function bootstrap() {
   };
   const openFb = (tab = 'group') => {
     switchFbTab(tab);
+    prefillFeedbackName();
     if (fbModal) fbModal.hidden = false;
   };
   fbTabs.forEach((btn) => {
@@ -1476,6 +1480,15 @@ async function bootstrap() {
   const fbForm = document.getElementById('fb-inquiry-form');
   const fbContent = document.getElementById('fb-content');
   const fbName = document.getElementById('fb-name');
+  const prefillFeedbackName = () => {
+    if (!fbName || fbName.value.trim()) return;
+    const st = getMetroMemberState();
+    if (st && st.loggedIn && st.nickname) {
+      fbName.value = String(st.nickname).trim();
+    }
+  };
+  window.addEventListener('metro:member-changed', prefillFeedbackName);
+  prefillFeedbackName();
   const fbContact = document.getElementById('fb-contact');
   const fbCaptchaQuestion = document.getElementById('fb-captcha-question');
   const fbCaptchaRefresh = document.getElementById('fb-captcha-refresh');
@@ -1532,10 +1545,12 @@ async function bootstrap() {
       fbCaptchaAnswer?.focus();
       return;
     }
-    const name = fbName?.value?.trim() || '';
+    const st = getMetroMemberState();
+    const name = fbName?.value?.trim() || (st && st.loggedIn && st.nickname ? String(st.nickname).trim() : '');
     const phone = fbContact?.value?.trim() || '';
-    const rawSiteId = window.__ZQ_SITE_ID || '1002';
-    const siteId = Number(rawSiteId) || 1002;
+    const siteId = window.location.hostname === 'metro.shanyiai.site'
+      ? '1002'
+      : String(window.__ZQ_SITE_ID || '1002');
 
     if (fbSubmitBtn) {
       fbSubmitBtn.disabled = true;
@@ -1602,10 +1617,14 @@ async function bootstrap() {
   });
 
   // 初始化 CMS 访问统计探针 + 异步拉取后台运行时配置（每日通勤签 / 公告 / 热更新）
-  const defaultSiteId = window.location.hostname.endsWith('shanyiai.site') ? '2116467669538320386' : '1002';
+  const isMetroHost = window.location.hostname === 'metro.shanyiai.site';
+  const defaultSiteId = isMetroHost
+    ? '1002'
+    : (window.location.hostname.endsWith('shanyiai.site') ? '2116467669538320386' : '1002');
   fetchRuntimeConfig('metro').then((runtime) => {
-    const siteId = runtime?.siteId || defaultSiteId;
+    const siteId = isMetroHost ? '1002' : (runtime?.siteId || defaultSiteId);
     initTracker(siteId);
+    initMemberSync();
     if (!runtime || !runtime.enabled || !runtime.config) return;
     const cfg = runtime.config;
     // 顶部只挂紧急公告，每日通勤签下沉到 Tab 1 计算器结论区下方，避免遮挡 H5 首屏
