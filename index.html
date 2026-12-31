@@ -141,6 +141,7 @@
         <div class="brand-meta">
           <span class="hide-mobile">沪交财〔2026〕477 号</span>
           <span class="sep-dot hide-mobile">·</span>
+          <button type="button" class="ny27-pill" id="btn-ny2027" title="播放 2027 新年祝福彩蛋" hidden>🎆 2027</button>
           <button type="button" class="topbar-changelog-pill" id="btn-changelog-top" title="查看版本迭代记录与网友致谢">📋 v3.0.2 更新日志</button>
           <a href="https://github.com/chaoking320/shanghai-metro-fare-2026" target="_blank" rel="noopener noreferrer" class="topbar-github-pill" id="btn-github-star-top" title="MIT 协议开源，欢迎到 GitHub 点个 Star">
             <svg class="gh-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -527,22 +528,22 @@
           </div>
           <div>
             <div class="guide-step-title">① 选单程新票价（或查起止站）</div>
-            <div class="guide-step-desc">知道新票价直接点数字，右侧立刻出最省方案；不知道可点「查起止站」，或切顶部「地图」查全网涨跌热力与「提前 1 站下车省钱」彩蛋。</div>
+            <div class="guide-step-desc">知道新票价直接点数字，右侧立刻出最省方案（已接入官方全量票价矩阵，常规站对覆盖率 99.93%）；不知道可点「查起止站」，或切顶部「查票价 &amp; 通勤圈」看全网涨跌热力与「提前 1 站下车省钱」彩蛋。</div>
           </div>
         </div>
 
         <div class="guide-step-card">
           <div class="guide-visual" aria-hidden="true">
-            <div class="guide-mini-date">📅 12/07 · 下周一</div>
+            <div class="guide-mini-date">📅 01/04 · 下周一</div>
             <div class="guide-mini-cal">
-              <span class="guide-mini-day">7 通勤</span>
-              <span class="guide-mini-day is-off">8 请假*</span>
-              <span class="guide-mini-chip">‹ 1/4 ›</span>
+              <span class="guide-mini-day">4 通勤</span>
+              <span class="guide-mini-day is-off">5 请假*</span>
+              <span class="guide-mini-chip">‹ 1/12 ›</span>
             </div>
           </div>
           <div>
-            <div class="guide-step-title">② 定开卡日 &amp; 翻 4 期日历标请假</div>
-            <div class="guide-step-desc">选好开卡日与排班（支持双休 / 大小周 / 做六休一 / 自定义轮班）；下方日历支持翻看未来 4 期，点任意格子即可标记请假或加班。</div>
+            <div class="guide-step-title">② 定开卡日、切换「不调休」&amp; 翻至 27 年底</div>
+            <div class="guide-step-desc">选好开卡日与排班（双休 / 大小周 / 做六休一 / 自定义轮班），行末可一键切换<b>「不调休」</b>（法定假日照休、周末不补班，且切换时保留当前页方便对比）；下方日历已开放翻页至 <b>2027 年 12 月</b>，点任意格子即可标记请假或加班。</div>
           </div>
         </div>
 
@@ -552,8 +553,8 @@
             <div class="guide-mini-flow">节前刷码 → 复工开卡</div>
           </div>
           <div>
-            <div class="guide-step-title">③ 看懂右侧「滚动买卡时间线」</div>
-            <div class="guide-step-desc">引擎自动算穿未来 12 个月：次卡用完即续购，遇春节/五一/国庆长假会自动提示「节前先刷码、节后复工再开卡」，不把次数浪费在假期里。</div>
+            <div class="guide-step-title">③ 看懂「滚动买卡时间线」与全年全景</div>
+            <div class="guide-step-desc">引擎自动算穿未来 12 个月：次卡用完即续购，遇春节/五一/国庆长假会自动提示「节前先刷码、节后复工再开卡」；底部全年 13 个月卡片点任意月份即可跳到当月首个通勤日开卡。</div>
           </div>
         </div>
 
@@ -585,12 +586,26 @@
           </div>
           <div>
             <div class="guide-step-title">⑤ 余卡止损、多方案存档与分享</div>
-            <div class="guide-step-desc">手头已有次卡突然出差？点「余卡/退卡」算退卡划不划算；点「存方案」可存 4 套方案给家人/朋友一键切换；算完可复制链接或晒带二维码海报。</div>
+            <div class="guide-step-desc">手头已有次卡突然出差？点「余卡/退卡」算退卡划不划算；点「存方案」可存 4 套方案给家人/朋友一键切换；「复制方案链接」会自动带上你的排班与不调休设置，打开即还原，也可生成带二维码海报。</div>
+          </div>
+        </div>
+
+        <div class="guide-step-card">
+          <div class="guide-visual" aria-hidden="true">
+            <div class="guide-mini-row">
+              <span class="guide-mini-chip">📋 更新日志</span>
+              <span class="guide-mini-chip is-green">💬 沟通交流</span>
+            </div>
+            <span class="guide-mini-pill">📖 2027 攻略</span>
+          </div>
+          <div>
+            <div class="guide-step-title">⑥ 提需求纠错 &amp; 查看实用攻略</div>
+            <div class="guide-step-desc">点顶部「沟通交流」可进「上海地铁牛马群」或在线留言/票价纠错（「不调休」就是网友反馈后上线的）；顶部「更新日志」看历次迭代，页面底部可查看虚拟换乘、退卡规则等 2027 通勤攻略。</div>
           </div>
         </div>
 
         <div class="guide-formula-tip">
-          💡 <b>省钱速记</b>：单程 ¥3–4 优先刷码享满 90 打 9 折；单程 ¥6+ 高频通勤首选 45/60 次卡；次卡快到期用不完时周末短途统统刷次卡。
+          💡 <b>省钱速记</b>：单程 ¥3–4 优先刷码享满 90 打 9 折；单程 ¥6+ 高频通勤首选 45/60 次卡；遇长假优先看「复工再开卡」提示；次卡快到期用不完时周末短途统统刷次卡。
         </div>
       </div>
       <div class="modal-foot guide-foot">

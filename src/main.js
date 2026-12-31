@@ -11,6 +11,7 @@ import { mergeRuntimeCalendarOverrides } from './core/calendarEngine.js';
 import { CMS_ENABLED, fetchRuntimeConfig, renderRuntimeBanners } from './core/runtimeConfig.js';
 import { initTracker, trackEvent, reportAuditQuery } from './core/tracker.js';
 import { initMemberSync, getMetroMemberState, scheduleMetroCloudPush } from './core/memberSync.js';
+import { initNewYear2027 } from './components/NewYear2027.js';
 import { createSearchBar } from './components/SearchBar.js';
 import { createCyclePlanner, inferOldFare } from './components/CyclePlanner.js';
 import { createTopoMap } from './components/TopoMap.js';
@@ -1627,6 +1628,8 @@ async function bootstrap() {
     switchTab('map');
   }
   suppressUrlSync = false;
+
+  initNewYear2027();
 
   document.getElementById('btn-github-star-top')?.addEventListener('click', () => {
     trackEvent('metro_github_star', 'topbar');

@@ -6120,3 +6120,334 @@ html {
     margin-left: auto;
   }
 }
+
+/* 2027 新年彩蛋：「陆家嘴夜空 · 上海地铁跨年特快」 */
+.ny27-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ny27-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
+}
+
+.ny27-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 18px clamp(58px, 11vh, 104px);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.16), transparent 48%),
+    radial-gradient(circle at 22% 76%, rgba(255, 59, 92, 0.12), transparent 44%),
+    linear-gradient(180deg, rgba(4, 7, 20, 0.88) 0%, rgba(8, 14, 34, 0.90) 68%, rgba(5, 8, 22, 0.96) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  cursor: crosshair;
+  overflow: hidden;
+  transition: opacity 0.34s ease;
+}
+.ny27-overlay[hidden] {
+  display: none !important;
+}
+.ny27-overlay.is-visible {
+  opacity: 1;
+}
+
+.ny27-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 底部陆家嘴天际线 + 高架疾驰光轨列车 */
+.ny27-horizon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.ny27-skyline {
+  display: block;
+  width: 100%;
+  height: clamp(86px, 16vh, 156px);
+  color: #060b1d;
+  filter: drop-shadow(0 -6px 24px rgba(253, 230, 138, 0.08));
+}
+.ny27-viaduct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(253,230,138,0.28), rgba(255,255,255,0.03));
+  overflow: hidden;
+}
+.ny27-express-train {
+  position: absolute;
+  top: -1px;
+  left: -24%;
+  width: 160px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 59, 92, 0.45) 35%, #fde68a 82%, #ffffff 100%);
+  box-shadow: 0 0 14px rgba(253, 230, 138, 0.85), 0 0 28px rgba(255, 59, 92, 0.5);
+  animation: ny27-train-streak 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+@keyframes ny27-train-streak {
+  0% { transform: translateX(0); opacity: 0; }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(calc(100vw + 340px)); opacity: 0; }
+}
+
+/* 轻盈通透冰晶毛玻璃祝福卡（下沉至夜空下部，不遮挡烟花） */
+.ny27-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 400px;
+  cursor: default;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.08) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 22px;
+  padding: 22px 22px 18px;
+  text-align: center;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ny27-overlay.is-visible .ny27-card {
+  transform: translateY(0) scale(1);
+}
+
+.ny27-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.8);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ny27-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.ny27-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(253, 230, 138, 0.32);
+  margin-bottom: 10px;
+}
+
+.ny27-year-hero {
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: clamp(44px, 11vw, 62px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.04;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #ffffff 0%, #fde68a 48%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 20px rgba(245, 158, 11, 0.42));
+}
+
+.ny27-route {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ny27-station {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.ny27-station.is-from {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(203, 213, 225, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ny27-station.is-to {
+  background: linear-gradient(135deg, #e4002b, #f59e0b);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
+}
+.ny27-track {
+  position: relative;
+  width: 118px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ny27-line-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #82c810, #ffd43b, #ff3b5c);
+  animation: ny27-fill 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ny27-train-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff7ed;
+  border: 2.5px solid #ff3b5c;
+  box-shadow: 0 0 0 5px rgba(255, 59, 92, 0.28), 0 0 12px rgba(253, 230, 138, 0.8);
+  transform: translate(-50%, -50%);
+  animation: ny27-ride 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ny27-fill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+@keyframes ny27-ride {
+  from { left: 0%; }
+  to { left: 100%; }
+}
+
+.ny27-title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+.ny27-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.72;
+  color: rgba(248, 250, 252, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+.ny27-hint {
+  font-size: 11.5px;
+  color: rgba(253, 230, 138, 0.85);
+  margin-bottom: 14px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+.ny27-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.ny27-btn-replay,
+.ny27-btn-ok {
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.ny27-btn-replay {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.ny27-btn-replay:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+.ny27-btn-ok {
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.34);
+}
+.ny27-btn-ok:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .ny27-overlay {
+    padding: 16px 14px 48px;
+  }
+  .ny27-card {
+    padding: 18px 16px 15px;
+    border-radius: 18px;
+  }
+  .ny27-year-hero {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+  .ny27-route {
+    margin-bottom: 12px;
+  }
+  .ny27-title {
+    font-size: 17px;
+  }
+  .ny27-desc {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .ny27-hint {
+    margin-bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny27-line-fill {
+    animation: none;
+    width: 100%;
+  }
+  .ny27-train-dot {
+    animation: none;
+    left: 100%;
+  }
+  .ny27-express-train {
+    display: none;
+  }
+}
