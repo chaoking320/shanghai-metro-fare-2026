@@ -56,8 +56,13 @@ function injectStyles() {
     .mm-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(15,23,42,.15);background:rgba(255,255,255,.94);color:#0f172a;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .16s ease;}
     .mm-btn:hover{border-color:#2563eb;color:#1d4ed8;}
     .mm-dot{width:6px;height:6px;border-radius:50%;background:#16a34a;flex:none;}
-    .mm-pop{position:absolute;right:0;top:calc(100% + 8px);width:238px;border-radius:14px;padding:13px;background:#fff;border:1px solid rgba(15,23,42,.12);box-shadow:0 16px 40px rgba(15,23,42,.14);color:#0f172a;display:none;z-index:9999;}
-    .mm-pop.open{display:block;}
+    .mm-pop{position:absolute;right:0;top:calc(100% + 8px);width:268px;border-radius:16px;padding:14px;background:radial-gradient(120% 80% at 100% 0%,rgba(37,99,235,.07),rgba(255,255,255,.98) 58%),#fff;border:1px solid rgba(15,23,42,.12);box-shadow:0 18px 44px rgba(15,23,42,.16),0 0 0 1px rgba(255,255,255,.8) inset;color:#0f172a;display:none;z-index:9999;}
+    .mm-pop.open{display:block;animation:mmFade .16s ease;}
+    .mm-tier{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:rgba(37,99,235,.1);color:#1d4ed8;border:1px solid rgba(37,99,235,.22);}
+    .mm-pts-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(217,119,6,.1);color:#b45309;border:1px solid rgba(217,119,6,.28);}
+    .mm-hint{font-size:11.5px;line-height:1.45;color:#475569;background:#f8fafc;border-left:2px solid #2563eb;padding:7px 9px;border-radius:8px;margin-top:9px;}
+    .mm-link{font-size:12px;color:#2563eb;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;}
+    .mm-link:hover{text-decoration:underline;}
     .mm-mask{position:fixed;inset:0;background:rgba(15,23,42,.52);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10050;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
     .mm-mask.open{display:flex;animation:mmFade .18s ease;}
     .mm-card{width:100%;max-width:570px;display:grid;grid-template-columns:1.05fr 1fr;border-radius:20px;overflow:hidden;background:#fff;color:#0f172a;box-shadow:0 28px 80px rgba(15,23,42,.28);}
@@ -377,13 +382,18 @@ function renderMount() {
         <span>${esc((memberState.nickname || '已登录').slice(0, 8))}</span>
       </button>
       <div class="mm-pop" id="mmPop">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="font-size:13px;">${esc(memberState.nickname || '会员')}</b>
-          <span style="font-size:11.5px;opacity:.68;">积分 ${memberState.points || 0}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <b style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(memberState.nickname || '会员')}</b>
+            <span class="mm-tier">${esc(memberState.tierLabel || '公众号会员')}</span>
+          </div>
+          <span class="mm-pts-pill">★ ${memberState.points || 0}</span>
         </div>
-        <div class="mm-sync-hint">● 通勤配置已开启云同步</div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
+        <div class="mm-hint">电脑与手机自动同步参数与常用方案（不登录亦可永久免费使用）</div>
+        <div class="mm-sync-hint">● 已开启多端云同步</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:11px;">
           <button type="button" class="mm-ghost" id="mmSyncNow">立即同步</button>
+          <a href="https://shanyiai.site/member" target="_blank" rel="noopener" class="mm-link">会员中心 →</a>
           <button type="button" class="mm-ghost" id="mmLogout" style="margin-left:auto;">退出</button>
         </div>
       </div>
