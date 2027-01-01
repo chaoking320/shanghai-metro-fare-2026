@@ -22,6 +22,7 @@ import {
 import { planMultiCycle } from '../core/multiCycleEngine.js';
 import { createDropdownNav } from '../core/dropdownNav.js';
 import { trackEvent } from '../core/tracker.js';
+import { getMetroMemberState, openMetroLoginModal, scheduleMetroProfilesPush } from '../core/memberSync.js';
 
 const WEEKDAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
 const FARE_BUTTONS = [3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -1933,13 +1934,25 @@ export function createCyclePlanner(
          </span>`
       : `<button type="button" class="cp-prof-save-btn" id="cp-prof-open-save" ${savedProfiles.length >= 4 ? 'title="最多存4套，可先删掉旧的或同名覆盖"' : ''}>💾 保存当前方案</button>`;
 
+    const ms = getMetroMemberState();
+    const labelTitle = ms.loggedIn
+      ? '已开启多端云同步，电脑与手机共享常用方案'
+      : '方案仅保存在当前浏览器本地（微信与外部浏览器不互通）';
+    const syncHintHtml = ms.enabled && !ms.loggedIn
+      ? `<button type="button" class="cp-prof-sync-link" id="cp-prof-sync-login" style="border:none;background:none;padding:0;margin-left:4px;font-size:11.5px;color:#2563eb;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">登录可跨设备同步 →</button>`
+      : '';
+
     bar.innerHTML = `
-      <span class="cp-prof-label" title="方案仅保存在当前浏览器本地（微信与外部浏览器不互通）">📋 常用方案</span>
+      <span class="cp-prof-label" title="${labelTitle}">📋 常用方案${syncHintHtml}</span>
       <div class="cp-prof-list">
         ${pillsHtml}
         ${formHtml}
       </div>
     `;
+
+    bar.querySelector('#cp-prof-sync-login')?.addEventListener('click', () => {
+      openMetroLoginModal();
+    });
 
     bar.querySelectorAll('.cp-prof-load').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1958,6 +1971,7 @@ export function createCyclePlanner(
         savedProfiles = savedProfiles.filter((x) => x.id !== btn.dataset.pdel);
         if (activeProfileId === btn.dataset.pdel) activeProfileId = '';
         saveSavedProfiles(savedProfiles);
+        scheduleMetroProfilesPush(savedProfiles);
         renderProfilesBar();
       });
     });
@@ -1990,6 +2004,7 @@ export function createCyclePlanner(
       activeProfileId = id;
       showProfileForm = false;
       saveSavedProfiles(savedProfiles);
+      scheduleMetroProfilesPush(savedProfiles);
       trackEvent('cp_profile_save', rawName, { count: savedProfiles.length });
       renderProfilesBar();
     };
@@ -2002,6 +2017,14 @@ export function createCyclePlanner(
       }
     });
   }
+
+  window.addEventListener('metro:profiles-synced', () => {
+    savedProfiles = loadSavedProfiles();
+    renderProfilesBar();
+  });
+  window.addEventListener('metro:member-changed', () => {
+    renderProfilesBar();
+  });
 
   const subFareIn = mountEl.querySelector('#cp-suburban-fare');
   subFareIn?.addEventListener('input', () => {

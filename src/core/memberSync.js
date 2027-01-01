@@ -8,6 +8,8 @@ import { CMS_ENABLED } from './runtimeConfig.js';
 
 const API = '/api/cms/member/public';
 const STORAGE_KEY = 'sh_metro_2026_prefs';
+const PROFILES_STORAGE_KEY = 'sh_metro_2026_saved_profiles';
+const MAX_SYNC_PROFILES = 4;
 
 let memberState = {
   enabled: false,
@@ -118,6 +120,41 @@ function readLocalPrefs() {
 
 function writeLocalPrefs(obj) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch {}
+}
+
+function readLocalProfiles() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || '[]');
+    return Array.isArray(arr) ? arr.filter((x) => x && typeof x === 'object' && x.id && x.prefs) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalProfiles(list) {
+  try {
+    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch {}
+}
+
+function mergeProfiles(localList, remoteList) {
+  const byId = new Map();
+  for (const item of [...(Array.isArray(localList) ? localList : []), ...(Array.isArray(remoteList) ? remoteList : [])]) {
+    if (!item || !item.id || !item.prefs) continue;
+    const prev = byId.get(item.id);
+    if (!prev || Number(item.savedAt || 0) >= Number(prev.savedAt || 0)) {
+      byId.set(item.id, item);
+    }
+  }
+  return Array.from(byId.values())
+    .sort((a, b) => Number(b.savedAt || 0) - Number(a.savedAt || 0))
+    .slice(0, MAX_SYNC_PROFILES);
+}
+
+function notifyProfilesSynced(list) {
+  try {
+    window.dispatchEvent(new CustomEvent('metro:profiles-synced', { detail: list }));
+  } catch {}
 }
 
 function getOtpBoxes() {
@@ -233,22 +270,34 @@ async function pullAndMerge() {
   try {
     const res = await apiFetch('/sync/metro');
     const localPrefs = readLocalPrefs();
+    const localProfiles = readLocalProfiles();
     let merged = localPrefs;
+    let mergedProfiles = localProfiles;
     let shouldReload = false;
 
     if (res && res.code === 200 && res.data && res.data.exists && res.data.payloadJson) {
       const remote = JSON.parse(res.data.payloadJson);
       const localTs = Number(localPrefs._updatedAt || 0);
       const remoteTs = Number(remote._updatedAt || res.data.clientUpdatedAt || 0);
+      if (Array.isArray(remote._savedProfiles)) {
+        mergedProfiles = mergeProfiles(localProfiles, remote._savedProfiles);
+        writeLocalProfiles(mergedProfiles);
+        notifyProfilesSynced(mergedProfiles);
+      }
       if (remoteTs > localTs) {
         merged = { ...localPrefs, ...remote, _updatedAt: remoteTs };
+        delete merged._savedProfiles;
         writeLocalPrefs(merged);
         if (localPrefs.from !== remote.from || localPrefs.to !== remote.to || localPrefs.daysPerWeek !== remote.daysPerWeek) {
           shouldReload = true;
         }
       }
     }
-    const pushPayload = { ...merged, _updatedAt: Number(merged._updatedAt || Date.now()) };
+    const pushPayload = {
+      ...merged,
+      _savedProfiles: mergedProfiles,
+      _updatedAt: Number(merged._updatedAt || Date.now()),
+    };
     await apiFetch('/sync/metro', {
       method: 'PUT',
       body: JSON.stringify({ payloadJson: JSON.stringify(pushPayload), clientUpdatedAt: pushPayload._updatedAt }),
@@ -263,13 +312,35 @@ export function scheduleMetroCloudPush(prefs) {
   if (!CMS_ENABLED || !memberState.loggedIn || syncing) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
-    const payload = { ...prefs, _updatedAt: Date.now() };
-    writeLocalPrefs(payload);
+    const localClean = { ...prefs, _updatedAt: Date.now() };
+    writeLocalPrefs(localClean);
+    const payload = { ...localClean, _savedProfiles: readLocalProfiles() };
     apiFetch('/sync/metro', {
       method: 'PUT',
       body: JSON.stringify({ payloadJson: JSON.stringify(payload), clientUpdatedAt: payload._updatedAt }),
     }).catch(() => {});
   }, 2200);
+}
+
+export function scheduleMetroProfilesPush(profiles) {
+  if (!CMS_ENABLED || !memberState.loggedIn || syncing) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    const now = Date.now();
+    const localPrefs = readLocalPrefs();
+    const safeList = Array.isArray(profiles) ? profiles.slice(0, MAX_SYNC_PROFILES) : readLocalProfiles();
+    const payload = { ...localPrefs, _savedProfiles: safeList, _updatedAt: now };
+    writeLocalPrefs({ ...localPrefs, _updatedAt: now });
+    apiFetch('/sync/metro', {
+      method: 'PUT',
+      body: JSON.stringify({ payloadJson: JSON.stringify(payload), clientUpdatedAt: now }),
+    }).catch(() => {});
+  }, 800);
+}
+
+export function openMetroLoginModal() {
+  if (!CMS_ENABLED || !memberState.enabled) return;
+  openLoginModal();
 }
 
 function openLoginModal() {
