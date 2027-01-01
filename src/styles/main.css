@@ -2146,48 +2146,60 @@ h1.brand-title {
   }
   .topbar-inner {
     padding: 8px 12px;
-    gap: 6px 8px;
-    flex-wrap: wrap;
+    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
   }
   .brand {
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
-    flex: 1 1 100%;
+    flex: 0 1 auto;
   }
   .brand-logo {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     flex-shrink: 0;
   }
   .brand-title {
-    font-size: 14.5px;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: none;
   }
   .brand-badge {
     display: none;
   }
   .brand-meta {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
     gap: 6px;
-    white-space: normal;
-  }
-  .brand-meta #metroMemberMount {
-    margin-left: auto;
+    white-space: nowrap;
   }
   .brand-meta .ny27-pill,
   .brand-meta .topbar-changelog-pill,
   .brand-meta .topbar-github-pill,
   .brand-meta .topbar-group-pill {
-    font-size: 11px;
-    padding: 3px 8px;
-    line-height: 1.3;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .brand-meta #metroMemberMount {
+    margin-left: 2px;
+    flex-shrink: 0;
+  }
+  .brand-meta .mm-btn {
+    height: 30px;
+    padding: 0 10px;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .primary-tabs {
     max-width: 100%;
