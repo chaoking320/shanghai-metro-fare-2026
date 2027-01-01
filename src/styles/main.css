@@ -6115,9 +6115,24 @@ html {
 .cp-noadj-chip.active::before {
   content: '✓ ';
 }
-@media (max-width: 480px) {
-  .cp-noadj-chip {
+@media (max-width: 520px) {
+  .cp-sched-row .cp-label {
+    order: 1;
+  }
+  .cp-sched-row .cp-noadj-chip {
+    order: 2;
     margin-left: auto;
+  }
+  #cp-sched-switch {
+    order: 3;
+    display: flex;
+    width: 100%;
+  }
+  #cp-sched-switch .seg-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: nowrap;
+    padding: 6px 4px;
   }
 }
 
