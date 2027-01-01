@@ -1656,7 +1656,7 @@ async function bootstrap() {
     const pillTop = document.getElementById('btn-changelog-top');
     const latestVer = changelogModal.getLatestVersion?.() || '';
     if (pillTop && latestVer) {
-      pillTop.textContent = `📋 ${latestVer} 更新日志`;
+      pillTop.innerHTML = `📋<span class="hide-mobile"> ${latestVer} 更新日志</span>`;
     } else if (pillTop && cfg.changelogPillText) {
       pillTop.textContent = cfg.changelogPillText;
     }

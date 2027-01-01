@@ -2189,6 +2189,8 @@ h1.brand-title {
     font-size: 13.5px;
     line-height: 1;
     flex-shrink: 0;
+    overflow: hidden;
+    white-space: nowrap;
   }
   .brand-meta #metroMemberMount {
     margin-left: 2px;
